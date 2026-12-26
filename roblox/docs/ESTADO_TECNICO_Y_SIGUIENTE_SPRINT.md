@@ -1,47 +1,61 @@
 # ISLA VIVA — Estado técnico y siguiente sprint
 
-**Rama:** `roblox-foundation-stabilization`  
-**Versión de fuente:** `0.2.0-dev`  
-**Estado:** base de scripts actualizada; falta ejecución y prueba en Roblox Studio.
+**Rama:** roblox-foundation-stabilization  
+**Versión de fuente:** 0.3.0-dev  
+**Estado:** generador de escenario y flujo de primera expedición guardados en GitHub; falta la primera ejecución en Roblox Studio.
 
-## Correcciones realizadas en esta rama
+## Trabajo realizado
 
-1. **Inicio de expedición:** el reinicio del perfil ahora recibe el identificador de la partida y no lo borra al cambiar al estado Alive.
-2. **Sincronización del HUD:** el servidor envía un estado inicial al entrar y publica actualizaciones periódicas, por lo que los indicadores ya no dependen de que el jugador toque un botón.
-3. **Daño por supervivencia:** la vida ahora puede llegar a cero cuando hambre o hidratación alcanzan el nivel crítico; antes quedaba detenida en 1 y nunca entraba en Downed.
-4. **Inventario:** retirar un objeto devuelve mensajes claros para errores y el consumo puede devolver el objeto a la mochila si el ítem no resulta utilizable.
-5. **HUD móvil:** se agrega el indicador de temperatura y se conserva una interfaz compacta de supervivencia.
+### Base técnica
+- El reinicio de expedición conserva el identificador de la partida.
+- El servidor publica el estado de supervivencia al entrar y de forma periódica.
+- El HUD muestra vida, agua, comida, energía, temperatura y objetivo actual.
+- El daño por hambre/sed ahora puede llegar a cero y entrar en estado derribado.
+- El inventario valida cantidades y separa objetos de expedición de derechos permanentes.
+- La partida publicada exige un mínimo de 8 participantes y admite hasta 12; Studio permite iniciar en solitario para pruebas iniciales.
 
-## Límites que siguen abiertos
+### Primera expedición jurásica
+- Generador de terreno con isla, lomas rocosas, río y puente.
+- Estación del Tiempo con consola para anotarse.
+- Campamento rival, fogón, refugios y cajas.
+- Ruinas con estela, llave antigua y cofre del tesoro.
+- Manantial para recoger agua.
+- Portal de extracción.
+- Árboles, rocas, iluminación, atmósfera y corrección de color.
+- Interacciones del servidor para encontrar llave, abrir cofre, obtener reliquia y extraerla.
+- Las interacciones usan ProximityPrompt, compatible con teclado, gamepad y controles táctiles en dispositivos móviles.
 
-- Todavía no hay mundo 3D terminado, mapa jurásico, modelos finales, dinosaurios animados ni efectos de calidad cinematográfica.
-- No hay persistencia DataStore ni procesamiento real de compras.
-- No existe aún una cola de matchmaking completa ni un ciclo de partida listo para producción.
-- Las alianzas todavía no tienen flujo completo de invitación y aceptación.
-- Las misiones actuales son definiciones de prototipo, no objetivos conectados a objetos reales del escenario.
-- No se ha ejecutado Luau dentro de Roblox Studio; la verificación hecha hasta ahora confirma que los archivos quedaron guardados en GitHub, no que el juego compile o funcione en cliente.
+## Recorrido previsto para la primera prueba
 
-## Orden de trabajo recomendado
+1. El jugador aparece en la Estación del Tiempo.
+2. Se acerca a la consola y elige iniciar la expedición.
+3. En Studio la expedición arranca con un solo jugador; publicada requiere 8 participantes.
+4. El jugador explora la selva, recoge agua y llega a las ruinas.
+5. Examina la estela, recoge la llave y abre el cofre.
+6. Lleva la reliquia al portal de extracción.
 
-### Sprint 2 — Datos y ciclo de partida
-- Perfil persistente con guardado seguro y reintentos.
-- Cola de expedición 8–12 jugadores y estados claros: lobby, preparación, activa, extracción y finalizada.
-- Temporizador, reconexión y salida limpia de jugadores.
-- Reglas de eliminación, objetos caídos y protección del inventario permanente.
+## Qué falta antes de llamarlo jugable y aprobado
 
-### Sprint 3 — Interacciones jurásicas
-- Sistema de interacción contextual para pistas, cofres, recursos y puertas.
-- Objetivos de misión validados por el servidor.
-- Primer comportamiento de fauna/dinosaurios con navegación, percepción y estados de alerta.
-- Daño, derribo, rescate y extracción sin violencia gráfica.
+- Abrir el proyecto en Roblox Studio y resolver cualquier error de Luau o de API que aparezca.
+- Probar las interacciones con teclado y controles táctiles.
+- Ejecutar el modo de prueba con varios clientes y comprobar que la partida espera a 8 en entorno publicado.
+- Verificar posiciones de spawn, terreno, prompts, teletransportes y el flujo completo hasta la extracción.
+- Añadir guardado persistente, temporizador, ciclo completo de ronda y sistema de eliminación/recuperación.
+- Completar invitaciones de alianza, intercambio seguro, persistencia de inventario y compras.
+- Incorporar dinosaurios con modelos, rig, animaciones, navegación y comportamiento.
+- Reemplazar el blockout procedural por assets 3D finales y realizar el pase visual cinematográfico.
+- Optimizar y probar en teléfonos Android reales y PC.
 
-### Sprint 4 — Mundo y calidad visual
-- Bloqueo de composición de la estación temporal y la primera selva.
-- Kit modular de rocas, árboles, ruinas, agua, campamento y señalética.
-- Iluminación cinematográfica, niebla, audio ambiental y animaciones.
-- Streaming por sectores, LOD y perfiles gráficos para móvil.
-- Pruebas en Android de gama baja, media y alta, además de PC.
+## Estándar visual y honestidad de estado
 
-## Criterio de aceptación
+El tráiler conceptual define la dirección artística aspiracional. El mapa actual es un blockout procedural que permite comprobar escala, recorrido y puntos de misión; no tiene todavía la calidad final de personajes, dinosaurios, vegetación y arquitectura. La escena final deberá mantener la identidad visual del tráiler y escalar efectos/detalle según el dispositivo.
 
-No declarar una función terminada porque exista un archivo de código. Cada sistema debe probarse en Roblox Studio y en cliente; cada escena debe verse y jugarse bien en móvil. El tráiler es la referencia visual aspiracional: la primera entrega jugable debe conservar esa identidad, con optimización de calidad por dispositivo.
+La escritura en GitHub confirma que el código está guardado, no que haya compilado o funcionado en Studio. No se debe publicar ni distribuir esta rama como juego terminado sin pruebas.
+
+## Próximo paso en Windows
+
+1. Instalar Roblox Studio desde el sitio oficial.
+2. Instalar Rojo y el plugin oficial/compatible de Rojo.
+3. Sincronizar la carpeta roblox usando default.project.json.
+4. Abrir una experiencia vacía de prueba, iniciar Play y revisar Output.
+5. Corregir errores, probar el recorrido entero y recién entonces avanzar al arte hero y dinosaurios.
