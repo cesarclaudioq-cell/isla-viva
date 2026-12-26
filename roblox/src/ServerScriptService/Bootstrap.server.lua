@@ -1,119 +1,153 @@
 --!strict
-local Players = game:GetService("Players")
-local ReplicatedStorage = game:GetService("ReplicatedStorage")
-local ServerScriptService = game:GetService("ServerScriptService")
-local Services = ServerScriptService:WaitForChild("Services")
-local Config = require(ReplicatedStorage.Shared.Config)
+local Players=game:GetService("Players")
+local RunService=game:GetService("RunService")
+local ProximityPromptService=game:GetService("ProximityPromptService")
+local ReplicatedStorage=game:GetService("ReplicatedStorage")
+local ServerScriptService=game:GetService("ServerScriptService")
+local Services=ServerScriptService:WaitForChild("Services")
+local Config=require(ReplicatedStorage.Shared.Config)
 
-local function getOrCreateRemote(name: string): RemoteEvent
-    local found = ReplicatedStorage:FindFirstChild(name)
-    if found and found:IsA("RemoteEvent") then return found end
-
-    local remote = Instance.new("RemoteEvent")
-    remote.Name = name
-    remote.Parent = ReplicatedStorage
-    return remote
+local function remote(name:string):RemoteEvent
+ local found=ReplicatedStorage:FindFirstChild(name)
+ if found and found:IsA("RemoteEvent") then return found end
+ local r=Instance.new("RemoteEvent"); r.Name=name; r.Parent=ReplicatedStorage; return r
 end
-
-local ActionRequest = getOrCreateRemote("IslaVivaActionRequest")
-local StateUpdate = getOrCreateRemote("IslaVivaStateUpdate")
-local Notification = getOrCreateRemote("IslaVivaNotification")
-
-local PlayerState = require(Services.PlayerStateService)
-local Survival = require(Services.SurvivalService)
-local Inventory = require(Services.InventoryService)
-local Match = require(Services.MatchService)
-local Alliance = require(Services.AllianceService)
-local Missions = require(Services.MissionService)
+local ActionRequest=remote("IslaVivaActionRequest")
+local StateUpdate=remote("IslaVivaStateUpdate")
+local Notification=remote("IslaVivaNotification")
+local PlayerState=require(Services.PlayerStateService)
+local Survival=require(Services.SurvivalService)
+local Inventory=require(Services.InventoryService)
+local Match=require(Services.MatchService)
+local Alliance=require(Services.AllianceService)
+local Missions=require(Services.MissionService)
+local World=require(Services.JurassicWorldService)
 
 PlayerState.Init()
 Survival.Start()
+World.Build()
+local buckets={}
 
-local buckets: {[number]: {Window: number, Count: number}} = {}
-
-local function notify(player: Player, message: string)
-    Notification:FireClient(player, message)
+local function notify(player:Player,message:string) Notification:FireClient(player,message) end
+local function publish(player:Player)
+ local s=PlayerState.Get(player); if not s then return end
+ StateUpdate:FireClient(player,{
+  Health=s.Health,Hydration=s.Hydration,Food=s.Food,Energy=s.Energy,Temperature=s.Temperature,
+  Status=s.Status,Inventory=s.Inventory,MatchId=s.MatchId,Objective=Missions.GetObjective(player),
+ })
+end
+local function publishParticipants()
+ for _,id in Match.GetState().Players do
+  local p=Players:GetPlayerByUserId(id); if p then publish(p) end
+ end
+end
+local function startWhenReady(player:Player)
+ local m=Match.GetState()
+ if m.Status=="Active" then notify(player,"La expedición ya está en marcha."); return end
+ if #m.Players<Config.Game.MinPlayers and not (RunService:IsStudio() and Config.Game.StudioSoloStart) then
+  notify(player,"Quedaste anotado. La expedición comienza cuando se complete el grupo.")
+  return
+ end
+ local ok,msg=Match.Start("Jurassic")
+ if not ok then notify(player,msg); return end
+ local index=0
+ for _,id in m.Players do
+  local p=Players:GetPlayerByUserId(id)
+  if p then
+   index+=1; World.TeleportToJungle(p,index)
+   notify(p,"¡Comenzó la expedición jurásica! Encontrá la llave antigua.")
+   publish(p)
+  end
+ end
 end
 
-local function publishState(player: Player)
-    local state = PlayerState.Get(player)
-    if not state then return end
+local function handlePrompt(prompt:ProximityPrompt,player:Player)
+ local action=prompt:GetAttribute("IslaVivaAction")
+ if typeof(action)~="string" then return end
+ local target=prompt.Parent; if not target or not target:IsA("BasePart") then return end
+ local char=player.Character; local root=char and char:FindFirstChild("HumanoidRootPart")
+ if not root or not root:IsA("BasePart") then return end
+ if (root.Position-target.Position).Magnitude>prompt.MaxActivationDistance+5 then return end
 
-    StateUpdate:FireClient(player, {
-        Health = state.Health,
-        Hydration = state.Hydration,
-        Food = state.Food,
-        Energy = state.Energy,
-        Temperature = state.Temperature,
-        Status = state.Status,
-        Inventory = state.Inventory,
-        MatchId = state.MatchId,
-    })
+ if action=="JoinExpedition" then
+  local ok,msg=Match.Join(player); notify(player,msg)
+  if ok then startWhenReady(player); publishParticipants() end
+  return
+ end
+
+ local state=PlayerState.Get(player)
+ if not state or state.Status~="Alive" then notify(player,"Primero tenés que estar dentro de una expedición."); return end
+ if action=="CollectWater" then
+  local ok,msg=Inventory.Add(player,"water_bottle",1)
+  notify(player,ok and "Llenaste una botella de agua." or msg)
+ elseif action=="FindAncientKey" then
+  if Inventory.GetCount(player,"ancient_key")>0 then
+   notify(player,"Ya tenés la llave. Buscá el cofre.")
+  else
+   local ok,msg=Inventory.Add(player,"ancient_key",1)
+   if ok then Missions.SetStage(player,"OpenChest"); notify(player,"¡Encontraste la llave antigua! El cofre está en estas ruinas.")
+   else notify(player,msg) end
+  end
+ elseif action=="OpenTreasureChest" then
+  if Inventory.GetCount(player,"golden_relic")>0 then
+   notify(player,"Ya llevás el tesoro. Llegá al portal de extracción.")
+  elseif Inventory.GetCount(player,"ancient_key")<1 then
+   notify(player,"El cofre está cerrado. Primero encontrá la llave antigua.")
+  else
+   local removed=Inventory.Remove(player,"ancient_key",1)
+   if removed then
+    local ok,msg=Inventory.Add(player,"golden_relic",1)
+    if ok then Missions.SetStage(player,"Extract"); notify(player,"¡Tesoro conseguido! Llevá la reliquia al portal.")
+    else Inventory.Add(player,"ancient_key",1); notify(player,msg) end
+   end
+  end
+ elseif action=="ExtractTreasure" then
+  if Inventory.GetCount(player,"golden_relic")<1 then
+   notify(player,"Todavía no tenés el tesoro. Buscá la llave y abrí el cofre.")
+  else
+   Missions.SetStage(player,"Complete"); PlayerState.SetStatus(player,"Extracted")
+   notify(player,"¡Expedición completada! Aseguraste la reliquia.")
+   World.TeleportToStation(player)
+  end
+ end
+ publish(player)
 end
 
-Players.PlayerAdded:Connect(function(player)
-    task.delay(1, function()
-        if player.Parent then publishState(player) end
-    end)
+ProximityPromptService.PromptTriggered:Connect(handlePrompt)
+Players.PlayerAdded:Connect(function(player) task.delay(1,function() if player.Parent then publish(player) end end) end)
+for _,p in Players:GetPlayers() do task.defer(publish,p) end
+
+ActionRequest.OnServerEvent:Connect(function(player:Player,action:any,payload:any)
+ if typeof(action)~="string" or typeof(payload)~="table" then return end
+ local now=os.clock(); local b=buckets[player.UserId] or {Window=now,Count=0}
+ if now-b.Window>=1 then b={Window=now,Count=0} end
+ b.Count+=1; buckets[player.UserId]=b
+ if b.Count>Config.Security.RemoteRequestsPerSecond then return end
+ if action=="JoinExpedition" then
+  local ok,msg=Match.Join(player); notify(player,msg)
+  if ok then startWhenReady(player); publishParticipants() end
+ elseif action=="CreateAlliance" then
+  local ok=Alliance.Create(player); notify(player,ok and "Alianza creada." or "No se pudo crear la alianza.")
+ elseif action=="LeaveAlliance" then
+  local _,msg=Alliance.Leave(player,true); notify(player,msg)
+ elseif action=="UseItem" and typeof(payload.ItemId)=="string" then
+  local removed,msg=Inventory.Remove(player,payload.ItemId,1)
+  if removed then
+   local used,result=Survival.ApplyConsumable(player,payload.ItemId)
+   if not used then Inventory.Add(player,payload.ItemId,1) end
+   notify(player,result)
+  else notify(player,msg) end
+ elseif action=="CompletePrototypeMission" and typeof(payload.MissionId)=="string" then
+  local ok=Missions.MarkComplete(player,payload.MissionId)
+  notify(player,ok and "Misión completada." or "Misión no disponible o ya completada.")
+ end
+ publish(player)
 end)
 
-for _, player in Players:GetPlayers() do
-    task.defer(publishState, player)
-end
-
-ActionRequest.OnServerEvent:Connect(function(player: Player, action: any, payload: any)
-    if typeof(action) ~= "string" or typeof(payload) ~= "table" then return end
-
-    local now = os.clock()
-    local bucket = buckets[player.UserId] or {Window = now, Count = 0}
-    if now - bucket.Window >= 1 then
-        bucket = {Window = now, Count = 0}
-    end
-    bucket.Count += 1
-    buckets[player.UserId] = bucket
-    if bucket.Count > Config.Security.RemoteRequestsPerSecond then return end
-
-    if action == "JoinExpedition" then
-        local _, message = Match.Join(player)
-        notify(player, message)
-    elseif action == "CreateAlliance" then
-        local ok = Alliance.Create(player)
-        notify(player, ok and "Alianza creada." or "No se pudo crear la alianza.")
-    elseif action == "LeaveAlliance" then
-        local _, message = Alliance.Leave(player, true)
-        notify(player, message)
-    elseif action == "UseItem" and typeof(payload.ItemId) == "string" then
-        local ok, message = Inventory.Remove(player, payload.ItemId, 1)
-        if ok then
-            local used, result = Survival.ApplyConsumable(player, payload.ItemId)
-            if not used then
-                Inventory.Add(player, payload.ItemId, 1)
-            end
-            notify(player, result)
-        else
-            notify(player, message)
-        end
-    elseif action == "CompletePrototypeMission" and typeof(payload.MissionId) == "string" then
-        local ok = Missions.MarkComplete(player, payload.MissionId)
-        notify(player, ok and "Misión completada." or "Misión no disponible o ya completada.")
-    end
-
-    publishState(player)
-end)
-
--- El HUD recibe valores iniciales y actualizaciones automáticas sin necesitar
--- que el jugador pulse un botón o ejecute una acción.
 task.spawn(function()
-    while true do
-        task.wait(1)
-        for _, player in Players:GetPlayers() do
-            publishState(player)
-        end
-    end
+ while true do task.wait(1); publishParticipants() end
 end)
-
 Players.PlayerRemoving:Connect(function(player)
-    buckets[player.UserId] = nil
+ buckets[player.UserId]=nil; Match.RemovePlayer(player); Missions.RemovePlayer(player)
 end)
-
-print("[ISLA VIVA] Servicios de prototipo iniciados. Versión 0.2.0-dev")
+print("[ISLA VIVA] Expedición jurásica 0.3.0-dev preparada; verificar en Studio.")
