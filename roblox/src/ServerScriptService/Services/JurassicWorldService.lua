@@ -5,7 +5,7 @@ local Workspace = game:GetService("Workspace")
 local Lighting = game:GetService("Lighting")
 local Service = {}
 
-local function part(parent, name, size, cf, color, material, shape)
+local function part(parent: Instance, name: string, size: Vector3, cf: CFrame, color: Color3, material: Enum.Material, shape: Enum.PartType?)
     local p = Instance.new("Part")
     p.Name = name; p.Size = size; p.CFrame = cf
     p.Color = color; p.Material = material; p.Anchored = true
@@ -16,7 +16,7 @@ local function part(parent, name, size, cf, color, material, shape)
     return p
 end
 
-local function prompt(target, action, actionText, objectText, hold)
+local function prompt(target: BasePart, action: string, actionText: string, objectText: string, hold: number?)
     local p = Instance.new("ProximityPrompt")
     p.Name = action .. "Prompt"; p.ActionText = actionText; p.ObjectText = objectText
     p.KeyboardKeyCode = Enum.KeyCode.E; p.GamepadKeyCode = Enum.KeyCode.ButtonX
@@ -27,7 +27,7 @@ local function prompt(target, action, actionText, objectText, hold)
     return p
 end
 
-local function tree(parent, pos, height, seed)
+local function tree(parent: Instance, pos: Vector3, height: number, seed: number)
     local rng = Random.new(seed)
     part(parent, "TroncoDeSelva", Vector3.new(height*.12,height,height*.12),
         CFrame.new(pos + Vector3.new(0,height/2,0)) * CFrame.Angles(0,0,rng:NextNumber(-.05,.05)),
@@ -42,7 +42,7 @@ local function tree(parent, pos, height, seed)
     end
 end
 
-local function makeStation(root)
+local function makeStation(root: Instance)
     local f=Instance.new("Folder"); f.Name="EstacionDelTiempo"; f.Parent=root
     part(f,"PlataformaTemporal",Vector3.new(68,4,68),CFrame.new(-155,2,-175),
         Color3.fromRGB(43,60,67),Enum.Material.Metal,Enum.PartType.Cylinder)
@@ -68,7 +68,7 @@ local function makeStation(root)
     spawn.Duration=0; spawn.Parent=f
 end
 
-local function makeCamp(root)
+local function makeCamp(root: Instance)
     local f=Instance.new("Folder"); f.Name="CampamentoRival"; f.Parent=root
     part(f,"Fogon",Vector3.new(7,1,7),CFrame.new(165,.5,65),
         Color3.fromRGB(81,65,52),Enum.Material.Slate,Enum.PartType.Cylinder)
@@ -91,7 +91,7 @@ local function makeCamp(root)
     end
 end
 
-local function makeRuins(root)
+local function makeRuins(root: Instance)
     local f=Instance.new("Folder"); f.Name="RuinasJurassicas"; f.Parent=root
     local x,z=170,225
     part(f,"PlataformaDeTemplo",Vector3.new(76,2,58),CFrame.new(x,1,z),
@@ -121,7 +121,7 @@ local function makeRuins(root)
     prompt(chest,"OpenTreasureChest","Abrir cofre","Tesoro de la expedición",1.6)
 end
 
-local function makeExtraction(root)
+local function makeExtraction(root: Instance)
     local f=Instance.new("Folder"); f.Name="PortalDeExtraccion"; f.Parent=root
     local base=part(f,"PlataformaDeExtraccion",Vector3.new(32,3,32),CFrame.new(-85,1.5,265),
         Color3.fromRGB(46,62,67),Enum.Material.Metal,Enum.PartType.Cylinder)
@@ -134,7 +134,7 @@ local function makeExtraction(root)
     prompt(base,"ExtractTreasure","Asegurar el tesoro y escapar","Portal de extracción",1.5)
 end
 
-function Service.Build()
+function Service.Build(): Folder
     local old=Workspace:FindFirstChild("ISLA_VIVA_JURASSIC")
     if old then old:Destroy() end
     local baseplate=Workspace:FindFirstChild("Baseplate")
@@ -211,11 +211,11 @@ function Service.Build()
     return root
 end
 
-function Service.GetJungleSpawnCFrame()
+function Service.GetJungleSpawnCFrame(): CFrame
     return CFrame.new(-95,7,25)
 end
 
-function Service.GetStationSpawnCFrame()
+function Service.GetStationSpawnCFrame(): CFrame
     return CFrame.new(-155,7,-190)
 end
 
