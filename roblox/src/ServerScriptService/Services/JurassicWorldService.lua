@@ -29,8 +29,8 @@ end
 
 local function tree(parent: Instance, pos: Vector3, height: number, seed: number)
     local rng = Random.new(seed)
-    part(parent, "TroncoDeSelva", Vector3.new(height*.12,height,height*.12),
-        CFrame.new(pos + Vector3.new(0,height/2,0)) * CFrame.Angles(0,0,rng:NextNumber(-.05,.05)),
+    part(parent, "TroncoDeSelva", Vector3.new(height,height*.12,height*.12),
+        CFrame.new(pos + Vector3.new(0,height/2,0)) * CFrame.Angles(0,0,math.pi/2),
         Color3.fromRGB(91,62,40), Enum.Material.Wood, Enum.PartType.Cylinder)
     for i=1,4 do
         local a = i*math.pi/2 + rng:NextNumber(-.3,.3)
@@ -44,9 +44,9 @@ end
 
 local function makeStation(root: Instance)
     local f=Instance.new("Folder"); f.Name="EstacionDelTiempo"; f.Parent=root
-    part(f,"PlataformaTemporal",Vector3.new(68,4,68),CFrame.new(-155,2,-175),
+    part(f,"PlataformaTemporal",Vector3.new(4,68,68),CFrame.new(-155,2,-175)*CFrame.Angles(0,0,math.pi/2),
         Color3.fromRGB(43,60,67),Enum.Material.Metal,Enum.PartType.Cylinder)
-    part(f,"AnilloDeEnergia",Vector3.new(72,1,72),CFrame.new(-155,4.2,-175),
+    part(f,"AnilloDeEnergia",Vector3.new(1,72,72),CFrame.new(-155,4.2,-175)*CFrame.Angles(0,0,math.pi/2),
         Color3.fromRGB(65,211,214),Enum.Material.Neon,Enum.PartType.Cylinder)
     part(f,"PortalIzquierdo",Vector3.new(5,32,5),CFrame.new(-176,20,-175),
         Color3.fromRGB(61,88,100),Enum.Material.Metal)
@@ -70,7 +70,7 @@ end
 
 local function makeCamp(root: Instance)
     local f=Instance.new("Folder"); f.Name="CampamentoRival"; f.Parent=root
-    part(f,"Fogon",Vector3.new(7,1,7),CFrame.new(165,.5,65),
+    part(f,"Fogon",Vector3.new(1,7,7),CFrame.new(165,.5,65)*CFrame.Angles(0,0,math.pi/2),
         Color3.fromRGB(81,65,52),Enum.Material.Slate,Enum.PartType.Cylinder)
     local ember=part(f,"Brasas",Vector3.new(2,2.5,2),CFrame.new(165,2,65),
         Color3.fromRGB(255,124,48),Enum.Material.Neon,Enum.PartType.Ball)
@@ -99,7 +99,7 @@ local function makeRuins(root: Instance)
     for i=1,6 do
         local px=x-27+((i-1)%3)*27
         local pz=z-18+math.floor((i-1)/3)*36
-        part(f,"ColumnaAntigua",Vector3.new(5,18,5),CFrame.new(px,10,pz),
+        part(f,"ColumnaAntigua",Vector3.new(18,5,5),CFrame.new(px,10,pz)*CFrame.Angles(0,0,math.pi/2),
             Color3.fromRGB(143,131,99),Enum.Material.Sandstone,Enum.PartType.Cylinder)
         part(f,"Capitel",Vector3.new(7,2,7),CFrame.new(px,20,pz),
             Color3.fromRGB(163,147,109),Enum.Material.Sandstone)
@@ -123,7 +123,7 @@ end
 
 local function makeExtraction(root: Instance)
     local f=Instance.new("Folder"); f.Name="PortalDeExtraccion"; f.Parent=root
-    local base=part(f,"PlataformaDeExtraccion",Vector3.new(32,3,32),CFrame.new(-85,1.5,265),
+    local base=part(f,"PlataformaDeExtraccion",Vector3.new(3,32,32),CFrame.new(-85,1.5,265)*CFrame.Angles(0,0,math.pi/2),
         Color3.fromRGB(46,62,67),Enum.Material.Metal,Enum.PartType.Cylinder)
     part(f,"ArcoIzquierdo",Vector3.new(3,22,3),CFrame.new(-96,13,265),
         Color3.fromRGB(65,215,218),Enum.Material.Neon)
@@ -163,9 +163,9 @@ function Service.Build(): Folder
 
     makeStation(root); makeCamp(root); makeRuins(root); makeExtraction(root)
 
-    local spring=part(root,"ManantialDeLaSelva",Vector3.new(13,2,13),CFrame.new(-205,1,90),
+    local spring=part(root,"ManantialDeLaSelva",Vector3.new(2,13,13),CFrame.new(-205,1,90)*CFrame.Angles(0,0,math.pi/2),
         Color3.fromRGB(62,119,112),Enum.Material.Slate,Enum.PartType.Cylinder)
-    local water=part(root,"AguaDelManantial",Vector3.new(9,.5,9),CFrame.new(-205,2.2,90),
+    local water=part(root,"AguaDelManantial",Vector3.new(.5,9,9),CFrame.new(-205,2.2,90)*CFrame.Angles(0,0,math.pi/2),
         Color3.fromRGB(69,178,190),Enum.Material.Glass,Enum.PartType.Cylinder)
     water.Transparency=.28; water.CanCollide=false
     prompt(spring,"CollectWater","Llenar una botella","Manantial",.8)
