@@ -114,8 +114,17 @@ local function handlePrompt(prompt:ProximityPrompt,player:Player)
 end
 
 ProximityPromptService.PromptTriggered:Connect(handlePrompt)
-Players.PlayerAdded:Connect(function(player) task.delay(1,function() if player.Parent then publish(player) end end) end)
-for _,p in Players:GetPlayers() do task.defer(publish,p) end
+local function placeAtStation(player: Player)
+ task.spawn(function()
+  local character=player.Character or player.CharacterAdded:Wait()
+  if player.Parent and character then
+   World.TeleportToStation(player)
+   publish(player)
+  end
+ end)
+end
+Players.PlayerAdded:Connect(placeAtStation)
+for _,p in Players:GetPlayers() do task.defer(placeAtStation,p) end
 
 ActionRequest.OnServerEvent:Connect(function(player:Player,action:any,payload:any)
  if typeof(action)~="string" or typeof(payload)~="table" then return end
