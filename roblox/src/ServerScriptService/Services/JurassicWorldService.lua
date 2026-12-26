@@ -112,7 +112,7 @@ local function makeRuins(root: Instance)
             Color3.fromRGB(239,193,81),Enum.Material.Neon)
     end
     prompt(tablet,"FindAncientKey","Examinar y recoger la llave","Estela antigua",1.2)
-    local chest=part(f,"CofreDelMillonario",Vector3.new(9,5,6),CFrame.new(x+11,3.5,z+5),
+    local chest=part(f,"CofreDelMillonario",Vector3.new(9,5,6),CFrame.new(x+11,4.5,z+5),
         Color3.fromRGB(90,56,31),Enum.Material.WoodPlanks)
     part(f,"BandaDorada",Vector3.new(9.2,.6,.6),chest.CFrame*CFrame.new(0,.5,-3.2),
         Color3.fromRGB(235,185,70),Enum.Material.Metal)
