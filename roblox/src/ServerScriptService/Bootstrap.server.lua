@@ -44,7 +44,7 @@ end
 local function startWhenReady(player:Player)
  local m=Match.GetState()
  if m.Status=="Active" then notify(player,"La expedición ya está en marcha."); return end
- if #m.Players<Config.Game.MinPlayers and not (RunService:IsStudio() and Config.Game.StudioSoloStart) then
+ if #m.Players<Config.Game.MinPlayers and not ((RunService:IsStudio() and Config.Game.StudioSoloStart and #Players:GetPlayers() == 1)) then
   notify(player,"Quedaste anotado. La expedición comienza cuando se complete el grupo.")
   return
  end
