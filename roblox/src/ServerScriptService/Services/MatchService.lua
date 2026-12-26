@@ -18,7 +18,7 @@ function Service.Join(player:Player):(boolean,string)
 end
 function Service.Start(era:string):(boolean,string)
  if match.Status~="Lobby" and match.Status~="Preparing" then return false,"Ya hay una expedición activa." end
- if #match.Players<Config.Game.MinPlayers and not (RunService:IsStudio() and Config.Game.StudioSoloStart) then
+ if #match.Players<Config.Game.MinPlayers and not ((RunService:IsStudio() and Config.Game.StudioSoloStart and #Players:GetPlayers() == 1)) then
   return false,"Faltan participantes para iniciar la expedición."
  end
  if #match.Players<1 then return false,"No hay participantes." end
