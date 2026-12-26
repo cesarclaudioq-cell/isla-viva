@@ -2,13 +2,10 @@
 local Config = {}
 Config.Game = {
     Title = "ISLA VIVA: El desafío de los millonarios",
-    Version = "0.1.0-dev",
-    MinPlayers = 8,
-    MaxPlayers = 12,
-    MaxAllianceSize = 4,
-    MatchDurationSeconds = 30 * 60,
-    SafeSpawnDurationSeconds = 20,
-    RealSecondsPerGameHour = 5 * 60,
+    Version = "0.3.0-dev",
+    MinPlayers = 8, MaxPlayers = 12, MaxAllianceSize = 4,
+    MatchDurationSeconds = 30 * 60, SafeSpawnDurationSeconds = 20,
+    RealSecondsPerGameHour = 5 * 60, StudioSoloStart = true,
 }
 Config.Survival = {
     MaxHealth = 100, MaxHydration = 100, MaxFood = 100, MaxEnergy = 100,
@@ -18,10 +15,8 @@ Config.Survival = {
     CriticalThreshold = 10, TickSeconds = 30,
 }
 Config.Loot = {
-    DropPercentOnElimination = 0.60,
-    ProtectedPermanentEntitlements = true,
-    LootPickupLockSeconds = 3,
-    DownedDurationSeconds = 45,
+    DropPercentOnElimination = 0.60, ProtectedPermanentEntitlements = true,
+    LootPickupLockSeconds = 3, DownedDurationSeconds = 45,
 }
 Config.Security = { ActionMaxDistance = 18, RemoteRequestsPerSecond = 6 }
 return Config
