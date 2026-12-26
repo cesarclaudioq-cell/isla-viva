@@ -1,52 +1,55 @@
-# ISLA VIVA — Roblox prototype source 0.2.0-dev
+# ISLA VIVA — Roblox prototype source 0.3.0-dev
 
-This is a separate Roblox/Luau source project. It is not yet a published Roblox experience or a tested .rbxl place.
+Independent Roblox/Luau project for **ISLA VIVA – El desafío de los millonarios**. This source is not yet a published experience or a tested place file.
 
-## Current prototype systems
-- Server-owned survival state: health, hydration, food and energy.
-- Accelerated in-world time; survival needs pause while disconnected.
-- Inventory catalog separates droppable expedition items from permanent entitlements.
-- On-elimination drop logic for match-carried items; permanent purchases remain owned.
-- Temporary alliances for up to four participants and a leave/betrayal action.
-- Prototype expedition state, sample missions and a mobile HUD.
-- Remote request rate limiting; inventory and survival remain server-authoritative.
-- Initial player state is sent automatically and the survival HUD refreshes from server state.
-- Match reset now preserves the active expedition identifier.
-- Critical hunger/dehydration damage can correctly reduce health to zero and enter the Downed state.
+## Implemented in this development branch
 
-## First playable slice
-A single Jurassic expedition:
-1. Temporal-station lobby and expedition sign-up.
-2. One carefully composed jungle region with a safe spawn.
-3. Rival camp, a discoverable key clue and a loot chest.
-4. A clear treasure/return gate and a short extraction challenge.
-5. Mobile-first HUD and touch controls.
+- Server-owned player survival state and periodic HUD synchronization.
+- Basic expedition registration; Studio permits solo testing, while published sessions require the configured minimum of 8 players and cap at 12.
+- Procedural first-pass Jurassic island: terrain, river, bridge, temporal station, rival camp, ancient ruins, chest, water spring, extraction gate, vegetation and atmospheric lighting.
+- Cross-device ProximityPrompt interactions for joining, collecting water, finding the key, opening the treasure chest and extracting the relic.
+- Server-side inventory validation; the ancient key is consumed to open the chest and the relic must be carried to the extraction gate.
+- Expedition objective text displayed in the HUD.
+- Existing survival, temporary-alliance and inventory foundations retained in the project.
 
-The Jurassic expedition is the first target. Other eras will be added as separate content drops, not as unfinished empty maps.
+## First vertical slice flow
 
-## Visual direction
-The conceptual trailer is the visual target, not evidence of existing gameplay. The intended look is a cinematic, richly layered 3D world with custom environment assets, believable water and vegetation, atmospheric lighting, readable characters and polished UI. Use streaming, LOD and adjustable quality so lower-end phones remain playable. Do not replace this art direction with a world made entirely from plain placeholder parts.
+1. Spawn at the **Temporal Station**.
+2. Use the expedition console to enter the Jurassic round.
+3. Explore the jungle and cross the river bridge.
+4. Examine the ancient stele in the ruins to obtain the key.
+5. Open the millionaire's chest and recover the relic.
+6. Reach the extraction portal with the relic to finish the expedition.
+
+A spring provides water during the journey. The camp, ruins and extraction gate are arranged as recognizable landmarks.
+
+## Visual standard
+
+The conceptual trailer remains the visual target. The current map is a **procedural blockout**, not the final cinematic art pass. It establishes scale, layout, atmosphere and gameplay landmarks. It still needs custom hero assets, detailed dinosaur models and animation, authored vegetation/rocks, sound, effects, polished architecture and real-device optimization. Do not present this blockout as the finished visual quality.
 
 ## Open in Roblox Studio
-Roblox Studio is available on Windows and Mac, not Android. Official setup: https://create.roblox.com/docs/studio/setup
 
-The project uses Rojo. On a supported computer, install Rojo, run `rojo serve default.project.json`, then connect the Rojo Studio plugin. Scripts can also be copied manually into the services mapped by the project file.
+Roblox Studio runs on Windows and Mac, not Android: https://create.roblox.com/docs/studio/setup
+
+The project uses Rojo and the roblox/default.project.json mapping. On Windows, the source should be synced into Studio with Rojo, then tested in a separate unpublished place. Follow the exact setup steps in the technical status document.
 
 ## Verification status
-- The 0.2.0-dev foundation changes are saved on branch `roblox-foundation-stabilization`.
-- Source files were fetched again from that branch after writing to verify the saved contents.
-- These scripts have **not** yet been run in Roblox Studio or tested in a live Roblox client.
-- Do not treat this branch as a finished or publishable game build.
 
-## Still required before a public playable release
-- Open and test the project in Roblox Studio.
-- Persistent player profiles and DataStore failure/retry handling.
-- Real matchmaking and round lifecycle for 8–12 participants.
-- Server-authoritative interactions, loot spawning, elimination/revive and secure item pickup.
-- Alliance invitations/acceptance and player-to-player trading with anti-scam confirmation.
-- Jurassic environment models, dinosaur AI, animation, sounds, effects and cinematic lighting.
-- Touch controls, low/medium/high graphics profiles and real-device performance tests.
-- Marketplace receipt processing and permanent entitlement restoration.
-- Spectator experience with free predictions only; no betting or paid chance-based rewards.
+- Source version: **0.3.0-dev**, branch: roblox-foundation-stabilization.
+- The source files have been saved and re-fetched from GitHub to verify that the branch contains them.
+- It has **not** been run in Roblox Studio, tested with multiple clients, tested on Android, or published.
+- Terrain generation, ProximityPrompt interaction, character teleporting and all Lua runtime behavior still require Studio verification.
+- The generated island does not yet contain a fully animated dinosaur AI or final imported art assets.
 
-No paid random crates or betting. Permanent purchase entitlements are never removed by elimination. Expedition copies and consumables may be dropped according to clear match rules.
+## Still required before public release
+
+- Roblox Studio run and error-log review; test with 1 Studio client and then 8–12 clients.
+- DataStore persistence, retry/failure handling and profile migration.
+- Full matchmaking lifecycle, match timer, elimination/revive and loot drop/pickup.
+- Alliance invite/accept/leave/betrayal flow and secure player-to-player trading.
+- Dinosaur models, animation, AI/navigation and non-graphic threat behavior.
+- Hero environment assets, scene polish, audio, VFX and mobile performance profiles.
+- Marketplace receipt processing, permanent entitlement restoration and policy review.
+- Spectator mode with free predictions only; no betting or paid chance-based rewards.
+
+No paid random crates or betting. Permanent entitlements are separate from match-carried items and are never removed by elimination.
