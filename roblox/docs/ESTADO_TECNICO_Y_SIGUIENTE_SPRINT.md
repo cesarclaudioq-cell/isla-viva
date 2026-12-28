@@ -1,53 +1,63 @@
 # ISLA VIVA — Estado técnico y siguiente sprint
 
 **Rama:** roblox-foundation-stabilization  
-**Versión de fuente:** 0.5.0-dev  
-**Estado:** generador de escenario y flujo de primera expedición guardados en GitHub; falta la primera ejecución en Roblox Studio.
+**Versión de fuente:** 0.6.0-dev  
+**Estado:** sistemas de expedición, rescate, botín, perfil persistente y temperatura jurásica guardados en GitHub. Falta la primera ejecución en Roblox Studio.
 
 ## Trabajo realizado
 
 ### Base técnica
-- El reinicio de expedición conserva el identificador de la partida.
-- El servidor publica el estado de supervivencia al entrar y de forma periódica.
-- El HUD muestra vida, agua, comida, energía, el valor provisional de temperatura y el objetivo actual.
-- La temperatura todavía es un valor de prueba; falta conectarla con clima, biomas, refugios y efectos de supervivencia.
-- El daño por hambre/sed y los ataques de dinosaurio usan una única barra de vida autoritativa del servidor y pueden provocar el estado derribado.
+- El estado de supervivencia y el inventario de expedición son autoritativos en el servidor.
+- El servidor publica vida, hidratación, comida, energía, temperatura, estado, alianza y objetivo al HUD.
+- El perfil persistente guarda exclusivamente Petals, XP y derechos permanentes; el inventario temporal de la ronda no se guarda.
+- El perfil usa DataStore `IslaVivaPlayerData_v1`, esquema 1, `UpdateAsync`, reintentos, bloqueo de sesión por servidor, autosave cada 60 segundos y guardado al salir/cerrar.
+- Si el DataStore no está habilitado en Studio, se permite probar en modo local sin guardar. En servidor publicado, si no se puede verificar el perfil, se bloquea el inicio de la expedición para no jugar con progreso permanente sin cargar.
+- La temperatura jurásica cambia durante un ciclo de día simulado. El calor aumenta el consumo de agua y energía; el río y las zonas de refugio reducen la exposición. Los umbrales extremos quedan configurables para otras eras.
+- El daño por hambre/sed, calor extremo y ataques de dinosaurio usa una única barra de vida autoritativa y puede provocar el estado derribado.
 - Un compañero de la misma expedición puede reanimar al jugador derribado con una interacción de mantener presionado; tiene 45 segundos para ayudarlo.
-- Si no lo reaniman, queda eliminado, se restaura su movimiento, vuelve a la estación y suelta parte del inventario de expedición como botín físico recuperable por participantes de esa ronda.
-- El inventario valida cantidades y separa objetos de expedición de derechos permanentes.
+- Si no lo reaniman, queda eliminado, se restaura su movimiento, vuelve a la estación y suelta parte del inventario como botín físico recuperable.
+- Cuando se agota el tiempo, el botín recibe el mismo tratamiento que una eliminación. La caída del inventario es idempotente para evitar soltarlo dos veces.
+- La cantidad de botín usa el porcentaje configurado con redondeo hacia abajo; las pilas pequeñas pueden no soltar unidades.
+- Los derechos permanentes están separados del inventario temporal y no se eliminan al perder una ronda.
 - La partida publicada exige un mínimo de 8 participantes y admite hasta 12; Studio permite iniciar en solitario para pruebas iniciales.
 
 ### Primera expedición jurásica
 - Generador de terreno con isla, lomas rocosas, río y puente.
 - Estación del Tiempo con consola para anotarse.
-- Campamento rival, fogón, refugios y cajas.
-- Ruinas con estela, llave antigua y cofre del tesoro.
+- Campamento rival, fogón, cajas y dos zonas de refugio detectables.
+- Ruinas con estela, llave antigua y cofre.
 - Manantial para recoger agua.
 - Portal de extracción.
 - Árboles, rocas, iluminación, atmósfera y corrección de color.
 - Interacciones del servidor para encontrar llave, abrir cofre, obtener reliquia y extraerla.
-- Las interacciones usan ProximityPrompt, compatible con teclado, gamepad y controles táctiles en dispositivos móviles.
+- Las interacciones usan ProximityPrompt, compatible con teclado, gamepad y controles táctiles.
+
+### Persistencia
+- Los perfiles almacenan Petals, XP y PermanentEntitlements.
+- Se utiliza un identificador de sesión del servidor con vencimiento de bloqueo para reducir la posibilidad de que dos servidores sobrescriban el mismo perfil a la vez.
+- Los datos se guardan al salir y al cerrar el servidor; el autosave corre cada 60 segundos.
+- No hay todavía un sistema final de recompensas, economía, compras ni recibos de Marketplace. Los campos persistentes son la base para esas funciones.
 
 ## Recorrido previsto para la primera prueba
 
 1. El jugador aparece en la Estación del Tiempo.
-2. Se acerca a la consola y elige iniciar la expedición.
+2. Espera a que termine la carga del perfil; luego se acerca a la consola.
 3. En Studio la expedición arranca con un solo jugador; publicada requiere 8 participantes.
-4. El jugador explora la selva, recoge agua y llega a las ruinas.
-5. Examina la estela, recoge la llave y abre el cofre.
+4. El jugador explora la selva, recoge agua y puede aliviar el calor cerca del río o dentro de los refugios.
+5. Llega a las ruinas, recoge la llave y abre el cofre.
 6. Lleva la reliquia al portal de extracción.
+7. Si el jugador queda derribado, otro participante puede reanimarlo; si no, se elimina y suelta botín.
 
 ## Qué falta antes de llamarlo jugable y aprobado
 
 - Abrir el proyecto en Roblox Studio y resolver cualquier error de Luau o de API que aparezca.
-- Probar las interacciones con teclado y controles táctiles.
+- Verificar que el perfil carga, guarda y libera el bloqueo en una experiencia de prueba separada.
+- Probar la primera expedición con teclado y controles táctiles.
 - Ejecutar el modo de prueba con varios clientes; la opción de inicio individual solo está pensada para una sesión Studio con un cliente.
-- Comprobar que la ronda se cierra cuando todos extraen, quedan eliminados, se desconectan o se agota el temporizador.
-- Verificar posiciones de spawn, terreno, prompts, teletransportes y el flujo completo hasta la extracción.
-- Añadir guardado persistente y probar reanimación/botín físico; el temporizador y el cierre básico de ronda ya están programados.
-- Implementar temperatura ambiental según bioma/clima, protección por refugio y consecuencias jugables.
-- Probar invitaciones/aceptación/ruptura de alianzas con varios clientes; completar intercambio seguro, persistencia de inventario y compras.
-- Configurar el máximo de jugadores del servidor en Roblox Studio/Creator Dashboard en consonancia con el límite de 12; el script no cambia ese ajuste del lugar.
+- Comprobar el cierre de ronda cuando todos extraen, quedan eliminados, se desconectan o se agota el temporizador.
+- Verificar posiciones de spawn, terreno, prompts, temperatura, refugios, teletransportes y el flujo completo.
+- Probar invitaciones/aceptación/ruptura de alianzas con varios clientes; completar intercambio seguro y recompensas.
+- Configurar el máximo de jugadores del servidor en Roblox Studio/Creator Dashboard en consonancia con el límite de 12.
 - Importar dinosaurios con modelos y rig, etiquetarlos IslaVivaDinosaur, añadir animaciones/sonidos y probar navegación y comportamiento del módulo de IA.
 - Reemplazar el blockout procedural por assets 3D finales y realizar el pase visual cinematográfico.
 - Optimizar y probar en teléfonos Android reales y PC.
@@ -60,8 +70,14 @@ La escritura en GitHub confirma que el código está guardado, no que haya compi
 
 ## Próximo paso en Windows
 
-1. Instalar Roblox Studio desde el sitio oficial.
-2. Instalar Rojo y el plugin oficial/compatible de Rojo.
-3. Sincronizar la carpeta roblox usando default.project.json.
-4. Abrir una experiencia vacía de prueba, iniciar Play y revisar Output.
-5. Corregir errores, probar el recorrido entero y recién entonces avanzar al arte hero y dinosaurios.
+1. Descargar la rama `roblox-foundation-stabilization` y abrir la carpeta `roblox`.
+2. Instalar Roblox Studio y Rojo, construir el archivo con `rojo.exe build` y sincronizar con `rojo.exe serve`.
+3. Abrir el proyecto en una experiencia de prueba sin publicar y revisar `View → Output`.
+4. Para verificar DataStore, usar una experiencia de prueba separada y activar **Enable Studio Access to API Services** solamente allí. No habilitarlo contra el universo de producción: Studio puede acceder al mismo almacén de datos y sobrescribir datos reales.
+5. Probar primero con un cliente, después con dos clientes para alianzas y rescates.
+6. Corregir los errores de ejecución y recién entonces avanzar al arte hero y dinosaurios.
+
+Referencias oficiales:
+- Roblox Data Stores: https://create.roblox.com/docs/cloud-services/data-stores
+- Roblox Studio testing modes: https://create.roblox.com/docs/studio/testing-modes
+- Roblox Studio setup: https://create.roblox.com/docs/studio/setup
