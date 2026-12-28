@@ -1,4 +1,4 @@
-# ISLA VIVA — Roblox prototype source 0.3.0-dev
+# ISLA VIVA — Roblox prototype source 0.4.0-dev
 
 Independent Roblox/Luau project for **ISLA VIVA – El desafío de los millonarios**. This source is not yet a published experience or a tested place file.
 
@@ -15,6 +15,7 @@ Independent Roblox/Luau project for **ISLA VIVA – El desafío de los millonari
 - Invitations expire after 30 seconds and the server checks same-expedition membership, leadership, capacity and physical proximity.
 - Expedition rounds track each participant's outcome and finish when all participants extract, are eliminated, disconnect or the 30-minute timer expires.
 - Energy drains while moving and recovers while resting.
+- Server-side dinosaur AI module supports patrol, target acquisition, pathfinding pursuit and cooldown-based non-graphic attacks for rigged NPC models tagged IslaVivaDinosaur.
 - Existing survival and inventory foundations retained in the project.
 
 ## First vertical slice flow
@@ -40,7 +41,7 @@ The project uses Rojo and the roblox/default.project.json mapping. On Windows, t
 
 ## Verification status
 
-- Source version: **0.3.0-dev**, branch: roblox-foundation-stabilization.
+- Source version: **0.4.0-dev**, branch: roblox-foundation-stabilization.
 - The source files have been saved and re-fetched from GitHub to verify that the branch contains them.
 - It has **not** been run in Roblox Studio, tested with multiple clients, tested on Android, or published.
 - Terrain generation, ProximityPrompt interaction, character teleporting and all Lua runtime behavior still require Studio verification.
@@ -53,7 +54,7 @@ The project uses Rojo and the roblox/default.project.json mapping. On Windows, t
 - Full cross-server matchmaking and session reservation; the current player list is server-local.
 - Downed/revive flow, physical loot drop and pickup; current round tracking marks a downed player as eliminated.
 - Alliance invite/accept/leave/betrayal flow and secure player-to-player trading.
-- Dinosaur models, animation, AI/navigation and non-graphic threat behavior.
+- Dinosaur models, rigging, animation, audio and scene integration; the AI module is prepared but needs tagged creature models and Studio verification.
 - Hero environment assets, scene polish, audio, VFX and mobile performance profiles.
 - Marketplace receipt processing, permanent entitlement restoration and policy review.
 - Spectator mode with free predictions only; no betting or paid chance-based rewards.
