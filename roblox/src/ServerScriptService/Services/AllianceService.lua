@@ -81,7 +81,8 @@ function Service.Accept(player:Player):(boolean,string,number?)
  if not group or not state or not leader or not leaderState then
   return false,"La invitación ya no está disponible.",nil
  end
- if state.Status~="Alive" or leaderState.Status~="Alive" or state.MatchId~=leaderState.MatchId then
+ if state.Status~="Alive" or leaderState.Status~="Alive" or state.MatchId~=leaderState.MatchId
+  or leaderState.AllianceId~=invite.AllianceId or group.LeaderUserId~=leader.UserId then
   return false,"La expedición cambió y la invitación ya no sirve.",nil
  end
  if state.AllianceId then return false,"Ya pertenecés a una alianza.",nil end
@@ -141,9 +142,21 @@ function Service.RemovePlayer(player:Player)
  for targetUserId,invite in pairs(invitations) do
   if invite.InvitedBy==player.UserId then invitations[targetUserId]=nil end
  end
- local state=PlayerState.Get(player)
- if state and state.AllianceId then
-  Service.Leave(player,false)
+
+ -- Limpieza por UserId: PlayerStateService también recibe PlayerRemoving,
+ -- por eso no dependemos de que el perfil siga en memoria en este callback.
+ for id,group in pairs(alliances) do
+  if group.Members[player.UserId] then
+   group.Members[player.UserId]=nil
+   for i=#group.JoinOrder,1,-1 do
+    if group.JoinOrder[i]==player.UserId then table.remove(group.JoinOrder,i) end
+   end
+   if group.LeaderUserId==player.UserId then group.LeaderUserId=group.JoinOrder[1] or 0 end
+   if memberCount(group)==0 then
+    alliances[id]=nil
+    clearInvitesForAlliance(id)
+   end
+  end
  end
 end
 
