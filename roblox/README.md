@@ -23,6 +23,7 @@ Independent Roblox/Luau project for **ISLA VIVA – El desafío de los millonari
 - A persistent profile service stores Petals, XP, permanent entitlements and last rewarded match with schema versioning, guarded session ownership, UpdateAsync retries, 60-second autosaves and BindToClose saving.
 - A confirmed treasure extraction grants a fixed, non-random reward of 60 Petals and 40 XP; the same match cannot award it twice. The HUD displays the current Petals and XP.
 - Remote expedition joining is checked against the actual console position; clients cannot mark prototype missions complete directly.
+- Server-side actions also verify active expedition membership before allowing mission interactions or consumable use; dinosaur AI only targets living members of the active Jurassic match.
 - Expedition inventory and temporary match state are deliberately excluded from persistent profile data.
 
 ## First vertical slice flow
