@@ -1,7 +1,7 @@
 # ISLA VIVA — Estado técnico y siguiente sprint
 
 **Rama:** roblox-foundation-stabilization  
-**Versión de fuente:** 0.3.0-dev  
+**Versión de fuente:** 0.4.0-dev  
 **Estado:** generador de escenario y flujo de primera expedición guardados en GitHub; falta la primera ejecución en Roblox Studio.
 
 ## Trabajo realizado
@@ -44,7 +44,7 @@
 - Añadir guardado persistente, temporizador, ciclo completo de ronda y sistema de eliminación/recuperación.
 - Probar invitaciones/aceptación/ruptura de alianzas con varios clientes; completar intercambio seguro, persistencia de inventario y compras.
 - Configurar el máximo de jugadores del servidor en Roblox Studio/Creator Dashboard en consonancia con el límite de 12; el script no cambia ese ajuste del lugar.
-- Incorporar dinosaurios con modelos, rig, animaciones, navegación y comportamiento.
+- Importar dinosaurios con modelos y rig, etiquetarlos IslaVivaDinosaur, añadir animaciones/sonidos y probar navegación y comportamiento del módulo de IA.
 - Reemplazar el blockout procedural por assets 3D finales y realizar el pase visual cinematográfico.
 - Optimizar y probar en teléfonos Android reales y PC.
 
