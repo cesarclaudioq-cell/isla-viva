@@ -9,7 +9,8 @@
 ### Base técnica
 - El reinicio de expedición conserva el identificador de la partida.
 - El servidor publica el estado de supervivencia al entrar y de forma periódica.
-- El HUD muestra vida, agua, comida, energía, temperatura y objetivo actual.
+- El HUD muestra vida, agua, comida, energía, el valor provisional de temperatura y el objetivo actual.
+- La temperatura todavía es un valor de prueba; falta conectarla con clima, biomas, refugios y efectos de supervivencia.
 - El daño por hambre/sed ahora puede llegar a cero y entrar en estado derribado.
 - El inventario valida cantidades y separa objetos de expedición de derechos permanentes.
 - La partida publicada exige un mínimo de 8 participantes y admite hasta 12; Studio permite iniciar en solitario para pruebas iniciales.
@@ -41,7 +42,8 @@
 - Ejecutar el modo de prueba con varios clientes; la opción de inicio individual solo está pensada para una sesión Studio con un cliente.
 - Comprobar que la ronda se cierra cuando todos extraen, quedan eliminados, se desconectan o se agota el temporizador.
 - Verificar posiciones de spawn, terreno, prompts, teletransportes y el flujo completo hasta la extracción.
-- Añadir guardado persistente, temporizador, ciclo completo de ronda y sistema de eliminación/recuperación.
+- Añadir guardado persistente, reanimación y botín físico; el temporizador y el cierre básico de ronda ya están programados.
+- Implementar temperatura ambiental según bioma/clima, protección por refugio y consecuencias jugables.
 - Probar invitaciones/aceptación/ruptura de alianzas con varios clientes; completar intercambio seguro, persistencia de inventario y compras.
 - Configurar el máximo de jugadores del servidor en Roblox Studio/Creator Dashboard en consonancia con el límite de 12; el script no cambia ese ajuste del lugar.
 - Importar dinosaurios con modelos y rig, etiquetarlos IslaVivaDinosaur, añadir animaciones/sonidos y probar navegación y comportamiento del módulo de IA.
