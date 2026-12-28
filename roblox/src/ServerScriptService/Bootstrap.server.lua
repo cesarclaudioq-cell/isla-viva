@@ -31,6 +31,7 @@ PlayerState.Init()
 Profiles.Start()
 Survival.Start()
 World.Build()
+World.StartClock()
 DinosaurAI.Start()
 Rescue.Start()
 local buckets={}
