@@ -122,7 +122,23 @@ StateUpdate.OnClientEvent:Connect(function(s)
  hydration.Text=string.format("Agua: %d",math.floor(s.Hydration or 0))
  food.Text=string.format("Comida: %d",math.floor(s.Food or 0))
  energy.Text=string.format("Energía: %d",math.floor(s.Energy or 0))
- temperature.Text=string.format("Índice térmico: %d/100",math.floor(s.Temperature or 0))
+ local thermalIndex=math.floor(s.Temperature or 50)
+ if thermalIndex>=88 then
+  temperature.Text=string.format("Índice térmico: %d/100 · PELIGRO",thermalIndex)
+  temperature.TextColor3=Color3.fromRGB(255,112,92)
+ elseif thermalIndex>=62 then
+  temperature.Text=string.format("Índice térmico: %d/100 · CALOR",thermalIndex)
+  temperature.TextColor3=Color3.fromRGB(245,190,100)
+ elseif thermalIndex<=12 then
+  temperature.Text=string.format("Índice térmico: %d/100 · PELIGRO",thermalIndex)
+  temperature.TextColor3=Color3.fromRGB(125,205,255)
+ elseif thermalIndex<=18 then
+  temperature.Text=string.format("Índice térmico: %d/100 · FRÍO",thermalIndex)
+  temperature.TextColor3=Color3.fromRGB(160,215,245)
+ else
+  temperature.Text=string.format("Índice térmico: %d/100",thermalIndex)
+  temperature.TextColor3=Color3.fromRGB(242,238,215)
+ end
  if s.Status=="Downed" then
   objective.Text="¡ESTÁS DERRIBADO! Un compañero puede acercarse y ayudarte a levantarte."
   objective.TextColor3=Color3.fromRGB(255,170,120)
