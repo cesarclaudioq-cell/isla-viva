@@ -147,8 +147,16 @@ ActionRequest.OnServerEvent:Connect(function(player:Player,action:any,payload:an
  b.Count+=1; buckets[player.UserId]=b
  if b.Count>Config.Security.RemoteRequestsPerSecond then return end
  if action=="JoinExpedition" then
-  local ok,msg=Match.Join(player); notify(player,msg)
-  if ok then startWhenReady(player); publishParticipants() end
+  local character=player.Character
+  local root=character and character:FindFirstChild("HumanoidRootPart")
+  local consolePosition=World.GetJoinConsolePosition()
+  if not root or not root:IsA("BasePart")
+   or (root.Position-consolePosition).Magnitude>17 then
+   notify(player,"Acercate a la consola de la Estación del Tiempo para anotarte.")
+  else
+   local ok,msg=Match.Join(player); notify(player,msg)
+   if ok then startWhenReady(player); publishParticipants() end
+  end
  elseif action=="CreateAlliance" then
   local ok=Alliance.Create(player); notify(player,ok and "Alianza creada. Sos el líder del grupo." or "No se pudo crear la alianza.")
  elseif action=="InviteAllianceMember" and typeof(payload.TargetUserId)=="number" and payload.TargetUserId>0 and payload.TargetUserId%1==0 then
@@ -194,9 +202,6 @@ ActionRequest.OnServerEvent:Connect(function(player:Player,action:any,payload:an
    if not used then Inventory.Add(player,payload.ItemId,1) end
    notify(player,result)
   else notify(player,msg) end
- elseif action=="CompletePrototypeMission" and typeof(payload.MissionId)=="string" then
-  local ok=Missions.MarkComplete(player,payload.MissionId)
-  notify(player,ok and "Misión completada." or "Misión no disponible o ya completada.")
  end
  publish(player)
 end)
