@@ -12,6 +12,8 @@
 - El perfil persistente guarda Petals, XP, derechos permanentes y el último ID de partida recompensada; el inventario temporal de la ronda no se guarda.
 - La extracción confirmada por el servidor entrega 60 pétalos y 40 XP. La misma partida no puede volver a otorgar esa recompensa y el HUD muestra ambos saldos.
 - El servidor comprueba la distancia física a la consola antes de aceptar la inscripción remota; el cliente ya no puede marcar misiones de prueba como completadas.
+- Las interacciones de expedición y el uso de consumibles verifican en el servidor que el jugador siga vivo, pertenezca a la partida activa y no tenga un resultado ya resuelto.
+- La IA de dinosaurios solo puede perseguir participantes vivos de una partida jurásica activa; ignora jugadores de la estación, de otras eras o ya resueltos.
 - El perfil usa DataStore `IslaVivaPlayerData_v1`, esquema 1, `UpdateAsync`, reintentos, bloqueo de sesión por servidor, autosave cada 60 segundos y guardado al salir/cerrar.
 - Si el DataStore no está habilitado en Studio, se permite probar en modo local sin guardar. En servidor publicado, si no se puede verificar el perfil, se bloquea el inicio de la expedición para no jugar con progreso permanente sin cargar.
 - El HUD muestra un índice térmico de 0 a 100, no grados Celsius. La temperatura jurásica cambia durante un ciclo de día simulado. El calor aumenta el consumo de agua y energía; el río y las zonas de refugio reducen la exposición. Los umbrales extremos quedan configurables para otras eras.
@@ -55,7 +57,7 @@
 - El repositorio ahora tiene un workflow de GitHub Actions para compilar el place con Rojo y pasar todos los scripts Luau por el compilador oficial.
 - El workflow genera un artefacto temporal de la place para descargar desde la ejecución de Actions.
 - Esa automatización detecta problemas de estructura del proyecto y sintaxis de Luau, pero no reemplaza Roblox Studio: no simula DataStores, NPCs, teletransportes, red, controles móviles, iluminación ni rendimiento.
-- La primera ejecución de CI está en cola/pendiente de resultado al momento de esta actualización.
+- La ejecución más reciente de CI se disparó tras estos cambios y quedó en cola; todavía no hay un resultado verde verificado.
 
 ## Qué falta antes de llamarlo jugable y aprobado
 
