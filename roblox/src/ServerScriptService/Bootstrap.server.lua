@@ -37,6 +37,14 @@ Rescue.Start()
 local buckets={}
 
 local function notify(player:Player,message:string) Notification:FireClient(player,message) end
+
+local function isActiveParticipant(player:Player,state:any):boolean
+ local activeMatch=Match.GetState()
+ return activeMatch.Status=="Active"
+  and activeMatch.Id==state.MatchId
+  and Match.IsParticipant(player)
+  and not activeMatch.Resolved[player.UserId]
+end
 local function publish(player:Player)
  local s=PlayerState.Get(player); if not s then return end
  StateUpdate:FireClient(player,{
@@ -85,7 +93,10 @@ local function handlePrompt(prompt:ProximityPrompt,player:Player)
  end
 
  local state=PlayerState.Get(player)
- if not state or state.Status~="Alive" then notify(player,"Primero tenés que estar dentro de una expedición."); return end
+ if not state or state.Status~="Alive" or not isActiveParticipant(player,state) then
+  notify(player,"Primero tenés que estar dentro de una expedición activa.")
+  return
+ end
  if action=="CollectWater" then
   local ok,msg=Inventory.Add(player,"water_bottle",1)
   notify(player,ok and "Llenaste una botella de agua." or msg)
@@ -213,6 +224,12 @@ ActionRequest.OnServerEvent:Connect(function(player:Player,action:any,payload:an
  elseif action=="LeaveAlliance" then
   local _,msg=Alliance.Leave(player,true); notify(player,msg)
  elseif action=="UseItem" and typeof(payload.ItemId)=="string" then
+  local state=PlayerState.Get(player)
+  if not state or state.Status~="Alive" or not isActiveParticipant(player,state) then
+   notify(player,"Solo podés usar objetos durante una expedición activa.")
+   publish(player)
+   return
+  end
   local removed,msg=Inventory.Remove(player,payload.ItemId,1)
   if removed then
    local used,result=Survival.ApplyConsumable(player,payload.ItemId)
