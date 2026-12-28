@@ -61,6 +61,11 @@ local function loadPlayer(player: Player)
     if loading[player.UserId] then return end
     loading[player.UserId] = true
     local state = PlayerState.Get(player)
+    for _ = 1, 20 do
+        if state or not player.Parent then break end
+        task.wait(0.1)
+        state = PlayerState.Get(player)
+    end
     if not state then
         loading[player.UserId] = nil
         return
@@ -183,10 +188,6 @@ function Service.Start()
     for _, player in Players:GetPlayers() do
         task.spawn(loadPlayer, player)
     end
-
-    Players.PlayerRemoving:Connect(function(player)
-        savePlayer(player, true)
-    end)
 
     task.spawn(function()
         while true do
