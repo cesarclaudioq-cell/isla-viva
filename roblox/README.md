@@ -11,7 +11,9 @@ Independent Roblox/Luau project for **ISLA VIVA – El desafío de los millonari
 - Server-side inventory validation; the ancient key is consumed to open the chest and the relic must be carried to the extraction gate.
 - Expedition objective text displayed in the HUD.
 - Temporary alliances now support invitations, accept/decline, expiry, leader handoff and disconnect cleanup.
-- The mobile HUD includes create-alliance and invite-nearby controls.
+- The mobile HUD includes create-alliance, invite-nearby, accept/decline invitation and break-alliance controls.
+- Invitations expire after 30 seconds and the server checks same-expedition membership, leadership, capacity and physical proximity.
+- Expedition rounds track each participant's outcome and finish when all participants extract, are eliminated, disconnect or the 30-minute timer expires.
 - Energy drains while moving and recovers while resting.
 - Existing survival and inventory foundations retained in the project.
 
@@ -48,7 +50,8 @@ The project uses Rojo and the roblox/default.project.json mapping. On Windows, t
 
 - Roblox Studio run and error-log review; test with 1 Studio client and then 8–12 clients.
 - DataStore persistence, retry/failure handling and profile migration.
-- Full matchmaking lifecycle, match timer, elimination/revive and loot drop/pickup.
+- Full cross-server matchmaking and session reservation; the current player list is server-local.
+- Downed/revive flow, physical loot drop and pickup; current round tracking marks a downed player as eliminated.
 - Alliance invite/accept/leave/betrayal flow and secure player-to-player trading.
 - Dinosaur models, animation, AI/navigation and non-graphic threat behavior.
 - Hero environment assets, scene polish, audio, VFX and mobile performance profiles.
