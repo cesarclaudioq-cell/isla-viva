@@ -81,6 +81,20 @@ Al pulsar Play, abrí **View → Output**. Si aparece alguna línea roja, copiá
 
 No publiques la experiencia todavía. La primera sesión es para corregir errores, revisar el mapa y comprobar que el recorrido completo funcione.
 
+## 9. Verificar perfiles persistentes en una experiencia de prueba
+
+El código ya contiene el guardado de Petals, XP y derechos permanentes. El inventario que llevás dentro de una ronda no se guarda.
+
+1. Hacé esta verificación en una experiencia de prueba separada, no en la experiencia de producción.
+2. En Studio, abrí **File → Game Settings → Security**.
+3. Activá **Enable Studio Access to API Services** y guardá los cambios.
+4. Ejecutá una prueba, salí normalmente y volvé a entrar para confirmar que el perfil puede volver a cargarse.
+5. Revisá **View → Output** para mensajes de carga/guardado.
+
+Importante: Roblox advierte que Studio puede acceder a los mismos almacenes de datos que la experiencia publicada. No habilites esta opción para probar contra datos reales de producción. Si DataStore no está disponible en Studio, el prototipo permite probar el recorrido local sin guardar; en un servidor publicado, un perfil que no pueda verificarse no podrá iniciar la expedición.
+
+Referencia oficial: https://create.roblox.com/docs/cloud-services/data-stores
+
 ## Importante
 
 La escena actual es un blockout procedural para validar terreno, escala e interacciones. Todavía faltan los modelos finales de dinosaurios, sus animaciones y comportamiento, los assets hero y el pase artístico cinematográfico. El objetivo visual sigue siendo el tráiler conceptual, pero no vamos a declarar esa calidad alcanzada hasta verla y probarla dentro de Studio y en teléfonos reales.
