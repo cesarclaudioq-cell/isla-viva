@@ -15,12 +15,14 @@ Independent Roblox/Luau project for **ISLA VIVA – El desafío de los millonari
 - Invitations expire after 30 seconds and the server checks same-expedition membership, leadership, capacity and physical proximity.
 - Expedition rounds track each participant's outcome and finish when all participants extract, are eliminated, disconnect or the 30-minute timer expires.
 - Energy drains while moving and recovers while resting.
-- Jurassic temperature now changes through a simulated day cycle; heat increases hydration/energy use, while the river and designated camp shelters reduce exposure. Extreme temperature thresholds are configurable for future eras.
+- The simulated day/night clock also updates Lighting smoothly. Jurassic temperature follows the same clock; high elevations can become cold, heat increases hydration/energy use, and the river/camp shelters reduce exposure. The HUD thermal index is 0–100, not Celsius.
 - Server-side dinosaur AI supports patrol, target acquisition, pathfinding pursuit and cooldown-based non-graphic attacks for rigged NPC models tagged `IslaVivaDinosaur`.
 - Dinosaur attacks and survival needs use the same authoritative player-health value.
 - Downed players can be revived by another living participant in the same expedition using a hold-to-help ProximityPrompt; the rescue window is 45 seconds.
 - If not revived, or if the match timer expires, a configured share of droppable expedition inventory appears as physical loot for eligible participants in that same round. Permanent entitlements are kept separately.
-- A persistent profile service stores Petals, XP and permanent entitlements with schema versioning, guarded session ownership, UpdateAsync retries, 60-second autosaves and BindToClose saving.
+- A persistent profile service stores Petals, XP, permanent entitlements and last rewarded match with schema versioning, guarded session ownership, UpdateAsync retries, 60-second autosaves and BindToClose saving.
+- A confirmed treasure extraction grants a fixed, non-random reward of 60 Petals and 40 XP; the same match cannot award it twice. The HUD displays the current Petals and XP.
+- Remote expedition joining is checked against the actual console position; clients cannot mark prototype missions complete directly.
 - Expedition inventory and temporary match state are deliberately excluded from persistent profile data.
 
 ## First vertical slice flow
