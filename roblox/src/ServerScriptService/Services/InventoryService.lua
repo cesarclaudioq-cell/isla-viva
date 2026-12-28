@@ -35,9 +35,11 @@ function Service.DropOnElimination(player:Player)
  for itemId,amount in pairs(state.Inventory) do
   local def=ItemCatalog[itemId]
   if def and def.Droppable and amount>0 then
-   local count=math.max(1,math.floor(amount*Config.Loot.DropPercentOnElimination))
-   table.insert(dropped,{ItemId=itemId,Amount=count})
-   local left=amount-count; state.Inventory[itemId]=left>0 and left or nil
+   local count=math.floor(amount*Config.Loot.DropPercentOnElimination)
+   if count>0 then
+    table.insert(dropped,{ItemId=itemId,Amount=count})
+    local left=amount-count; state.Inventory[itemId]=left>0 and left or nil
+   end
   end
  end
  return dropped
