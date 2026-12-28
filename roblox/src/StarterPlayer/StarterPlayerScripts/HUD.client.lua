@@ -36,7 +36,7 @@ local function button(parent:Instance,name:string,text:string,y:number)
  return b
 end
 
-label(frame,"Title","ISLA VIVA  ·  JURÁSICO",8,24,14)
+local title=label(frame,"Title","ISLA VIVA · JURÁSICO",8,24,11)
 local health=label(frame,"Health","♥ Vida: --",39)
 local hydration=label(frame,"Hydration","Agua: --",63)
 local food=label(frame,"Food","Comida: --",87)
@@ -118,6 +118,7 @@ breakAlliance.Activated:Connect(function()
 end)
 
 StateUpdate.OnClientEvent:Connect(function(s)
+ title.Text=string.format("ISLA VIVA · %d pétalos · %d XP",math.floor(s.Petals or 0),math.floor(s.XP or 0))
  health.Text=string.format("♥ Vida: %d",math.floor(s.Health or 0))
  hydration.Text=string.format("Agua: %d",math.floor(s.Hydration or 0))
  food.Text=string.format("Comida: %d",math.floor(s.Food or 0))
