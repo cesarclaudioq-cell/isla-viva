@@ -9,7 +9,9 @@
 ### Base técnica
 - El estado de supervivencia y el inventario de expedición son autoritativos en el servidor.
 - El servidor publica vida, hidratación, comida, energía, temperatura, estado, alianza y objetivo al HUD.
-- El perfil persistente guarda exclusivamente Petals, XP y derechos permanentes; el inventario temporal de la ronda no se guarda.
+- El perfil persistente guarda Petals, XP, derechos permanentes y el último ID de partida recompensada; el inventario temporal de la ronda no se guarda.
+- La extracción confirmada por el servidor entrega 60 pétalos y 40 XP. La misma partida no puede volver a otorgar esa recompensa y el HUD muestra ambos saldos.
+- El servidor comprueba la distancia física a la consola antes de aceptar la inscripción remota; el cliente ya no puede marcar misiones de prueba como completadas.
 - El perfil usa DataStore `IslaVivaPlayerData_v1`, esquema 1, `UpdateAsync`, reintentos, bloqueo de sesión por servidor, autosave cada 60 segundos y guardado al salir/cerrar.
 - Si el DataStore no está habilitado en Studio, se permite probar en modo local sin guardar. En servidor publicado, si no se puede verificar el perfil, se bloquea el inicio de la expedición para no jugar con progreso permanente sin cargar.
 - El HUD muestra un índice térmico de 0 a 100, no grados Celsius. La temperatura jurásica cambia durante un ciclo de día simulado. El calor aumenta el consumo de agua y energía; el río y las zonas de refugio reducen la exposición. Los umbrales extremos quedan configurables para otras eras.
@@ -33,7 +35,7 @@
 - Las interacciones usan ProximityPrompt, compatible con teclado, gamepad y controles táctiles.
 
 ### Persistencia
-- Los perfiles almacenan Petals, XP y PermanentEntitlements.
+- Los perfiles almacenan Petals, XP, PermanentEntitlements y LastRewardedMatchId.
 - Se utiliza un identificador de sesión del servidor con vencimiento de bloqueo para reducir la posibilidad de que dos servidores sobrescriban el mismo perfil a la vez.
 - Los datos se guardan al salir y al cerrar el servidor; el autosave corre cada 60 segundos.
 - No hay todavía un sistema final de recompensas, economía, compras ni recibos de Marketplace. Los campos persistentes son la base para esas funciones.
