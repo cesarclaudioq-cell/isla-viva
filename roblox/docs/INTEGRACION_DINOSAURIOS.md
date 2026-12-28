@@ -14,6 +14,7 @@ Al etiquetar un modelo válido, el servicio lo registra automáticamente.
 
 - Patrulla dentro de un radio alrededor del punto donde aparece.
 - Busca participantes activos dentro del rango de detección.
+- Solo considera jugadores vivos de la partida jurásica activa y descarta participantes que ya resolvieron su resultado.
 - Ignora jugadores que todavía estén protegidos en el spawn.
 - Persigue al objetivo usando PathfindingService y puntos de ruta.
 - Ataca al estar cerca, con daño configurable y tiempo de espera entre ataques.
