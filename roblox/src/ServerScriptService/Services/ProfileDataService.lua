@@ -4,6 +4,7 @@ local Players = game:GetService("Players")
 local DataStoreService = game:GetService("DataStoreService")
 local RunService = game:GetService("RunService")
 local HttpService = game:GetService("HttpService")
+local Config = require(game:GetService("ReplicatedStorage").Shared.Config)
 local PlayerState = require(script.Parent.PlayerStateService)
 
 local Service = {}
@@ -42,6 +43,8 @@ local function normalize(raw: any): any
         PermanentEntitlements = entitlements,
         SessionId = typeof(data.SessionId) == "string" and data.SessionId or nil,
         SessionUpdatedAt = cleanInteger(data.SessionUpdatedAt, 0),
+        LastRewardedMatchId = typeof(data.LastRewardedMatchId) == "string"
+            and string.sub(data.LastRewardedMatchId, 1, 100) or nil,
     }
 end
 
@@ -52,6 +55,7 @@ local function applyProfile(player: Player, raw: any)
     state.Petals = data.Petals
     state.XP = data.XP
     state.PermanentEntitlements = data.PermanentEntitlements
+    state.LastRewardedMatchId = data.LastRewardedMatchId
     state.ProfileLoaded = true
     state.ProfileLoadFailed = false
     state.ProfileSaveEnabled = true
@@ -132,6 +136,8 @@ local function snapshot(state: any): any
         Petals = cleanInteger(state.Petals, 0),
         XP = cleanInteger(state.XP, 0),
         PermanentEntitlements = entitlements,
+        LastRewardedMatchId = typeof(state.LastRewardedMatchId) == "string"
+            and state.LastRewardedMatchId or nil,
         SessionId = SESSION_ID,
         SessionUpdatedAt = os.time(),
     }
@@ -208,6 +214,28 @@ function Service.Start()
             savePlayer(player, true)
         end
     end)
+end
+
+function Service.AwardExtraction(player: Player, matchId: string): (boolean, number, number)
+    local state = PlayerState.Get(player)
+    if not state or state.ProfileLoaded ~= true
+        or state.Status ~= "Extracted" or state.MatchId ~= matchId then
+        return false, 0, 0
+    end
+    if state.LastRewardedMatchId == matchId then
+        return false, 0, 0
+    end
+
+    local petals = Config.Game.ExtractionReward.Petals
+    local xp = Config.Game.ExtractionReward.XP
+    state.Petals = math.clamp((state.Petals or 0) + petals, 0, 2000000000)
+    state.XP = math.clamp((state.XP or 0) + xp, 0, 2000000000)
+    state.LastRewardedMatchId = matchId
+
+    if state.ProfileSaveEnabled == true then
+        task.spawn(savePlayer, player, false)
+    end
+    return true, petals, xp
 end
 
 function Service.SaveAndRelease(player: Player): boolean
