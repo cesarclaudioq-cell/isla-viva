@@ -5,35 +5,115 @@ local HttpService=game:GetService("HttpService")
 local ReplicatedStorage=game:GetService("ReplicatedStorage")
 local Config=require(ReplicatedStorage.Shared.Config)
 local PlayerState=require(script.Parent.PlayerStateService)
+
 local Service={}
-local match={Id="expedition-"..HttpService:GenerateGUID(false),Status="Lobby",Players={},StartedAt=0,Era="Jurassic"}
-function Service.GetState() return match end
+local function newMatch()
+ return {
+  Id="expedition-"..HttpService:GenerateGUID(false),
+  Status="Lobby",
+  Players={},
+  StartedAt=0,
+  FinishedAt=0,
+  Era="Jurassic",
+  Resolved={},
+  Outcomes={},
+ }
+end
+local currentMatch=newMatch()
+
+function Service.GetState()
+ return currentMatch
+end
+
 function Service.Join(player:Player):(boolean,string)
- if match.Status~="Lobby" and match.Status~="Preparing" then return false,"La expedición ya comenzó." end
- if #match.Players>=Config.Game.MaxPlayers then return false,"La expedición está completa." end
- for _,id in match.Players do if id==player.UserId then return true,"Ya estás anotado." end end
- local state=PlayerState.Get(player); if not state then return false,"Se está preparando tu perfil." end
- table.insert(match.Players,player.UserId); state.MatchId=match.Id; state.Status="Preparing"; match.Status="Preparing"
+ if currentMatch.Status=="Finished" then currentMatch=newMatch() end
+ if currentMatch.Status~="Lobby" and currentMatch.Status~="Preparing" then
+  return false,"La expedición ya comenzó."
+ end
+ if #currentMatch.Players>=Config.Game.MaxPlayers then
+  return false,"La expedición está completa."
+ end
+ for _,userId in currentMatch.Players do
+  if userId==player.UserId then return true,"Ya estás anotado." end
+ end
+ local state=PlayerState.Get(player)
+ if not state then return false,"Se está preparando tu perfil." end
+ table.insert(currentMatch.Players,player.UserId)
+ state.MatchId=currentMatch.Id
+ state.Status="Preparing"
+ currentMatch.Status="Preparing"
  return true,"Te anotaste a la expedición."
 end
+
 function Service.Start(era:string):(boolean,string)
- if match.Status~="Lobby" and match.Status~="Preparing" then return false,"Ya hay una expedición activa." end
- if #match.Players<Config.Game.MinPlayers and not ((RunService:IsStudio() and Config.Game.StudioSoloStart and #Players:GetPlayers() == 1)) then
+ if currentMatch.Status~="Lobby" and currentMatch.Status~="Preparing" then
+  return false,"Ya hay una expedición activa."
+ end
+ local studioSolo=RunService:IsStudio() and Config.Game.StudioSoloStart and #Players:GetPlayers()==1
+ if #currentMatch.Players<Config.Game.MinPlayers and not studioSolo then
   return false,"Faltan participantes para iniciar la expedición."
  end
- if #match.Players<1 then return false,"No hay participantes." end
- match.Era=era; match.StartedAt=os.time()
- for _,id in match.Players do
-  local player=Players:GetPlayerByUserId(id)
-  if player then PlayerState.ResetForMatch(player,match.Id) end
+ if #currentMatch.Players<1 then return false,"No hay participantes." end
+
+ currentMatch.Era=era
+ currentMatch.StartedAt=os.time()
+ currentMatch.FinishedAt=0
+ currentMatch.Resolved={}
+ currentMatch.Outcomes={}
+ for _,userId in currentMatch.Players do
+  local player=Players:GetPlayerByUserId(userId)
+  if player then PlayerState.ResetForMatch(player,currentMatch.Id) end
  end
- match.Status="Active"; return true,"La expedición comenzó."
+ currentMatch.Status="Active"
+ return true,"La expedición comenzó."
 end
+
+function Service.Resolve(player:Player,outcome:string):boolean
+ if currentMatch.Status~="Active" then return false end
+ local isParticipant=false
+ for _,userId in currentMatch.Players do
+  if userId==player.UserId then isParticipant=true; break end
+ end
+ if not isParticipant or currentMatch.Resolved[player.UserId] then return false end
+
+ currentMatch.Resolved[player.UserId]=true
+ currentMatch.Outcomes[player.UserId]=outcome
+ PlayerState.SetStatus(player,outcome)
+
+ for _,userId in currentMatch.Players do
+  if not currentMatch.Resolved[userId] then return false end
+ end
+ currentMatch.Status="Finished"
+ currentMatch.FinishedAt=os.time()
+ return true
+end
+
+function Service.IsParticipant(player:Player):boolean
+ for _,userId in currentMatch.Players do
+  if userId==player.UserId then return true end
+ end
+ return false
+end
+
 function Service.RemovePlayer(player:Player)
- for i=#match.Players,1,-1 do if match.Players[i]==player.UserId then table.remove(match.Players,i); break end end
- if #match.Players==0 then
-  match.Id="expedition-"..HttpService:GenerateGUID(false); match.Status="Lobby"
-  match.StartedAt=0; match.Era="Jurassic"
+ for i=#currentMatch.Players,1,-1 do
+  if currentMatch.Players[i]==player.UserId then
+   table.remove(currentMatch.Players,i)
+   break
+  end
+ end
+ currentMatch.Resolved[player.UserId]=true
+ currentMatch.Outcomes[player.UserId]="Disconnected"
+
+ if #currentMatch.Players==0 then
+  currentMatch=newMatch()
+ elseif currentMatch.Status=="Active" then
+  for _,userId in currentMatch.Players do
+   if not currentMatch.Resolved[userId] then return end
+  end
+  currentMatch.Status="Finished"
+  currentMatch.FinishedAt=os.time()
  end
 end
+
 return Service
