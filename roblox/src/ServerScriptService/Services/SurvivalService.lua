@@ -3,6 +3,7 @@ local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Config = require(ReplicatedStorage.Shared.Config)
 local PlayerState = require(script.Parent.PlayerStateService)
+local World = require(script.Parent.JurassicWorldService)
 
 local Service = {}
 
@@ -72,12 +73,46 @@ function Service.Start()
                     )
                     local character = player.Character
                     local humanoid = character and character:FindFirstChildOfClass("Humanoid")
+                    local root = character and character:FindFirstChild("HumanoidRootPart")
                     local isMoving = humanoid ~= nil and humanoid.MoveDirection.Magnitude > 0.1
                     if isMoving then
                         state.Energy = clamp(state.Energy - gameHours * 1.5)
                     else
                         state.Energy = clamp(
                             state.Energy + gameHours * Config.Survival.EnergyRecoveryPerGameHour
+                        )
+                    end
+
+                    if root and root:IsA("BasePart") then
+                        local gameHour = (os.clock() / Config.Game.RealSecondsPerGameHour) % 24
+                        local targetTemperature = World.GetTemperatureTarget(root.Position, gameHour)
+                        local temperatureStep = math.min(
+                            1,
+                            gameHours * Config.Survival.TemperatureChangePerGameHour
+                        )
+                        state.Temperature = clamp(
+                            state.Temperature + (targetTemperature - state.Temperature) * temperatureStep
+                        )
+                    end
+
+                    if state.Temperature >= Config.Survival.HeatThreshold then
+                        state.Hydration = clamp(
+                            state.Hydration - gameHours * Config.Survival.HeatHydrationLossPerGameHour
+                        )
+                        state.Energy = clamp(
+                            state.Energy - gameHours * Config.Survival.HeatEnergyLossPerGameHour
+                        )
+                    elseif state.Temperature <= Config.Survival.ColdThreshold then
+                        state.Energy = clamp(
+                            state.Energy - gameHours * Config.Survival.ColdEnergyLossPerGameHour
+                        )
+                    end
+
+                    if state.Temperature >= Config.Survival.ExtremeHotThreshold
+                        or state.Temperature <= Config.Survival.ExtremeColdThreshold then
+                        state.Health = math.max(
+                            0,
+                            state.Health - Config.Survival.ExtremeTemperatureDamagePerTick
                         )
                     end
 
