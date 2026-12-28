@@ -24,11 +24,13 @@ local Alliance=require(Services.AllianceService)
 local Missions=require(Services.MissionService)
 local World=require(Services.JurassicWorldService)
 local DinosaurAI=require(Services.DinosaurAIService)
+local Rescue=require(Services.RescueService)
 
 PlayerState.Init()
 Survival.Start()
 World.Build()
 DinosaurAI.Start()
+Rescue.Start()
 local buckets={}
 
 local function notify(player:Player,message:string) Notification:FireClient(player,message) end
@@ -217,15 +219,6 @@ task.spawn(function()
         if member then notify(member,"La expedición terminó por tiempo.") end
        end
       end
-     elseif state.Status=="Downed" and not matchState.Resolved[id] then
-      local finished=Match.Resolve(participant,"Eliminated")
-      notify(participant,"Quedaste fuera de la expedición.")
-      if finished then
-       for _,memberId in Match.GetState().Players do
-        local member=Players:GetPlayerByUserId(memberId)
-        if member then notify(member,"La expedición terminó.") end
-       end
-      end
      end
     end
    end
@@ -234,6 +227,6 @@ task.spawn(function()
  end
 end)
 Players.PlayerRemoving:Connect(function(player)
- buckets[player.UserId]=nil; Alliance.RemovePlayer(player); Match.RemovePlayer(player); Missions.RemovePlayer(player)
+ buckets[player.UserId]=nil; Rescue.RemovePlayer(player); Alliance.RemovePlayer(player); Match.RemovePlayer(player); Missions.RemovePlayer(player)
 end)
 print("[ISLA VIVA] Expedición jurásica 0.3.0-dev preparada; verificar en Studio.")
