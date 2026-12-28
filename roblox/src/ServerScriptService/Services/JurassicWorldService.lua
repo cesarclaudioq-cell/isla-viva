@@ -6,6 +6,7 @@ local Lighting = game:GetService("Lighting")
 local Config = require(game:GetService("ReplicatedStorage").Shared.Config)
 local Service = {}
 local worldStartedAt = os.clock()
+local clockStarted = false
 
 local function part(parent: Instance, name: string, size: Vector3, cf: CFrame, color: Color3, material: Enum.Material, shape: Enum.PartType?)
     local p = Instance.new("Part")
@@ -242,6 +243,17 @@ end
 
 function Service.UpdateLighting()
     Lighting.ClockTime=Service.GetGameHour()
+end
+
+function Service.StartClock()
+    if clockStarted then return end
+    clockStarted=true
+    task.spawn(function()
+        while clockStarted do
+            Service.UpdateLighting()
+            task.wait(5)
+        end
+    end)
 end
 
 function Service.GetTemperatureTarget(position:Vector3,gameHour:number): number
