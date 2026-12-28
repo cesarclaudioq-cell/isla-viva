@@ -29,5 +29,12 @@ Config.Dinosaur = {
     PatrolRadius = 32,
     ThinkSeconds = 1.25,
 }
+Config.Rescue = {
+    Distance = 10,
+    HoldSeconds = 3,
+    ReviveHealth = 35,
+    ReviveEnergy = 20,
+    PostReviveProtectionSeconds = 8,
+}
 Config.Security = { ActionMaxDistance = 18, RemoteRequestsPerSecond = 6 }
 return Config
