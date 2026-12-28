@@ -41,7 +41,7 @@ local health=label(frame,"Health","♥ Vida: --",39)
 local hydration=label(frame,"Hydration","Agua: --",63)
 local food=label(frame,"Food","Comida: --",87)
 local energy=label(frame,"Energy","Energía: --",111)
-local temperature=label(frame,"Temperature","Temperatura: --",135)
+local temperature=label(frame,"Temperature","Índice térmico: --",135)
 local objective=label(frame,"Objective","OBJETIVO: explorá la selva.",164,42,12)
 objective.TextColor3=Color3.fromRGB(234,197,112); objective.TextYAlignment=Enum.TextYAlignment.Top
 
@@ -122,7 +122,7 @@ StateUpdate.OnClientEvent:Connect(function(s)
  hydration.Text=string.format("Agua: %d",math.floor(s.Hydration or 0))
  food.Text=string.format("Comida: %d",math.floor(s.Food or 0))
  energy.Text=string.format("Energía: %d",math.floor(s.Energy or 0))
- temperature.Text=string.format("Temperatura: %d",math.floor(s.Temperature or 0))
+ temperature.Text=string.format("Índice térmico: %d/100",math.floor(s.Temperature or 0))
  if s.Status=="Downed" then
   objective.Text="¡ESTÁS DERRIBADO! Un compañero puede acercarse y ayudarte a levantarte."
   objective.TextColor3=Color3.fromRGB(255,170,120)
