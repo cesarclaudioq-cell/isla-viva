@@ -11,7 +11,7 @@ local gui=Instance.new("ScreenGui"); gui.Name="IslaVivaHUD"; gui.ResetOnSpawn=fa
 gui.Parent=player:WaitForChild("PlayerGui")
 
 local frame=Instance.new("Frame"); frame.Name="SurvivalPanel"
-frame.Size=UDim2.fromOffset(270,335); frame.Position=UDim2.new(0,14,0,14)
+frame.Size=UDim2.fromOffset(270,385); frame.Position=UDim2.new(0,14,0,14)
 frame.BackgroundColor3=Color3.fromRGB(18,39,42); frame.BackgroundTransparency=.1
 frame.BorderSizePixel=0; frame.Parent=gui
 local corner=Instance.new("UICorner"); corner.CornerRadius=UDim.new(0,13); corner.Parent=frame
@@ -36,6 +36,17 @@ local function button(parent:Instance,name:string,text:string,y:number)
  return b
 end
 
+local function compactButton(parent:Instance,name:string,text:string,x:number,y:number)
+ local b=Instance.new("TextButton"); b.Name=name; b.Text=text
+ b.Size=UDim2.fromOffset(121,29); b.Position=UDim2.fromOffset(x,y)
+ b.BackgroundColor3=Color3.fromRGB(47,91,73); b.TextColor3=Color3.fromRGB(247,243,224)
+ b.Font=Enum.Font.GothamBold; b.TextSize=10; b.AutoButtonColor=true
+ b.BorderSizePixel=0; b.Parent=parent
+ local c=Instance.new("UICorner"); c.CornerRadius=UDim.new(0,8); c.Parent=b
+ b.Visible=false
+ return b
+end
+
 local title=label(frame,"Title","ISLA VIVA · JURÁSICO",8,24,11)
 local health=label(frame,"Health","♥ Vida: --",39)
 local hydration=label(frame,"Hydration","Agua: --",63)
@@ -50,6 +61,11 @@ local inviteNearby=button(frame,"InviteNearby","INVITAR JUGADOR CERCANO",245)
 local breakAlliance=button(frame,"BreakAlliance","ROMPER ALIANZA",279)
 breakAlliance.BackgroundColor3=Color3.fromRGB(112,63,55)
 breakAlliance.Visible=false
+
+local useWater=compactButton(frame,"UseWater","USAR AGUA (0)",11,313)
+local useRation=compactButton(frame,"UseRation","USAR RACIÓN (0)",138,313)
+local useHealing=button(frame,"UseHealing","USAR CURACIÓN",347)
+useHealing.Visible=false
 
 local notice=Instance.new("TextLabel"); notice.Name="Notification"
 notice.Size=UDim2.new(.82,0,0,52); notice.Position=UDim2.new(.09,0,.78,0)
@@ -117,6 +133,16 @@ breakAlliance.Activated:Connect(function()
  ActionRequest:FireServer("LeaveAlliance",{})
 end)
 
+useWater.Activated:Connect(function()
+ ActionRequest:FireServer("UseItem",{ItemId="water_bottle"})
+end)
+useRation.Activated:Connect(function()
+ ActionRequest:FireServer("UseItem",{ItemId="trail_ration"})
+end)
+useHealing.Activated:Connect(function()
+ ActionRequest:FireServer("UseItem",{ItemId="field_medkit"})
+end)
+
 StateUpdate.OnClientEvent:Connect(function(s)
  title.Text=string.format("ISLA VIVA · %d pétalos · %d XP",math.floor(s.Petals or 0),math.floor(s.XP or 0))
  health.Text=string.format("♥ Vida: %d",math.floor(s.Health or 0))
@@ -147,6 +173,17 @@ StateUpdate.OnClientEvent:Connect(function(s)
   objective.Text=tostring(s.Objective or "Explorá la expedición.")
   objective.TextColor3=Color3.fromRGB(234,197,112)
  end
+ local inventory=typeof(s.Inventory)=="table" and s.Inventory or {}
+ local waterCount=math.max(0,math.floor(tonumber(inventory.water_bottle) or 0))
+ local rationCount=math.max(0,math.floor(tonumber(inventory.trail_ration) or 0))
+ local medkitCount=math.max(0,math.floor(tonumber(inventory.field_medkit) or 0))
+ useWater.Visible=waterCount>0
+ useWater.Text="USAR AGUA ("..tostring(waterCount)..")"
+ useRation.Visible=rationCount>0
+ useRation.Text="USAR RACIÓN ("..tostring(rationCount)..")"
+ useHealing.Visible=medkitCount>0
+ useHealing.Text="USAR BOTIQUÍN ("..tostring(medkitCount)..")"
+
  local hasAlliance=typeof(s.AllianceId)=="string" and s.AllianceId~=""
  createAlliance.Text=hasAlliance and "ALIANZA CREADA" or "CREAR ALIANZA"
  createAlliance.Active=not hasAlliance
