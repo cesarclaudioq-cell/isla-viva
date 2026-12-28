@@ -17,6 +17,7 @@ Al etiquetar un modelo válido, el servicio lo registra automáticamente.
 - Ignora jugadores que todavía estén protegidos en el spawn.
 - Persigue al objetivo usando PathfindingService y puntos de ruta.
 - Ataca al estar cerca, con daño configurable y tiempo de espera entre ataques.
+- Aplica el daño al sistema de vida del servidor compartido con hambre/sed; al llegar a cero, el jugador queda derribado y puede ser reanimado.
 - Escribe el estado actual en el atributo `DinosaurState`: Patrolling, Hunting, Attacking o Inactive.
 - Reproduce opcionalmente un sonido llamado `DinoRoar` si se encuentra dentro del modelo.
 
