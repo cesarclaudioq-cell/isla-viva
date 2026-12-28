@@ -2,7 +2,7 @@
 local Config = {}
 Config.Game = {
     Title = "ISLA VIVA: El desafío de los millonarios",
-    Version = "0.5.0-dev",
+    Version = "0.6.0-dev",
     MinPlayers = 8, MaxPlayers = 12, MaxAllianceSize = 4,
     MatchDurationSeconds = 30 * 60, SafeSpawnDurationSeconds = 20,
     RealSecondsPerGameHour = 5 * 60, StudioSoloStart = true,
