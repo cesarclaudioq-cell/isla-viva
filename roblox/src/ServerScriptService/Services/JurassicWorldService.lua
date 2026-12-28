@@ -84,6 +84,10 @@ local function makeCamp(root: Instance)
             Color3.fromRGB(153,111,70),Enum.Material.Fabric)
         part(f,"EntradaDelRefugio",Vector3.new(5,5,.5),CFrame.new(x,2.8,71),
             Color3.fromRGB(80,58,42),Enum.Material.Fabric)
+        local shelter=part(f,"ZonaRefugio",Vector3.new(22,12,20),CFrame.new(x,5,78),
+            Color3.fromRGB(80,140,100),Enum.Material.ForceField)
+        shelter.Transparency=1; shelter.CanCollide=false; shelter.CanTouch=false
+        shelter.CastShadow=false
     end
     for i=1,5 do
         part(f,"CajaDeProvisiones",Vector3.new(4,3,4),CFrame.new(175+(i%2)*5,1.5,55+i*3),
@@ -209,6 +213,36 @@ function Service.Build(): Folder
     root:SetAttribute("WorldVersion","JurassicSlice-0.1")
     root:SetAttribute("Status","Escenario procedural inicial; assets finales pendientes")
     return root
+end
+
+function Service.IsSheltered(position:Vector3): boolean
+    local world=Workspace:FindFirstChild("ISLA_VIVA_JURASSIC")
+    local camp=world and world:FindFirstChild("CampamentoRival")
+    if not camp then return false end
+    for _,item in camp:GetChildren() do
+        if item:IsA("BasePart") and item.Name=="ZonaRefugio" then
+            local localPosition=item.CFrame:PointToObjectSpace(position)
+            local half=item.Size*.5
+            if math.abs(localPosition.X)<=half.X
+                and math.abs(localPosition.Y)<=half.Y
+                and math.abs(localPosition.Z)<=half.Z then
+                return true
+            end
+        end
+    end
+    return false
+end
+
+function Service.GetTemperatureTarget(position:Vector3,gameHour:number): number
+    local daylight=math.max(0,math.sin(((gameHour-6)/12)*math.pi))
+    local target=44+daylight*28
+    if math.abs(position.X-30)<=35 and math.abs(position.Z)<=300 then
+        target-=5
+    end
+    if Service.IsSheltered(position) then
+        target=50+(target-50)*.3
+    end
+    return math.clamp(target,0,100)
 end
 
 function Service.GetJungleSpawnCFrame(): CFrame
