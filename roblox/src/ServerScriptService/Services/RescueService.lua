@@ -112,10 +112,11 @@ end
 
 local function spawnDroppedLoot(player:Player)
  local state=PlayerState.Get(player)
- if not state then return end
+ if not state or state.LootDropped then return end
  local character=player.Character
  local root=character and character:FindFirstChild("HumanoidRootPart")
  if not root or not root:IsA("BasePart") then return end
+ state.LootDropped=true
  local dropped=Inventory.DropOnElimination(player)
  for index,entry in dropped do
   local def=ItemCatalog[entry.ItemId]
@@ -174,6 +175,10 @@ local function eliminate(player:Player)
    if member then notify(member,"La expedición terminó.") end
   end
  end
+end
+
+function Service.DropExpeditionLoot(player:Player)
+ spawnDroppedLoot(player)
 end
 
 function Service.Start()
