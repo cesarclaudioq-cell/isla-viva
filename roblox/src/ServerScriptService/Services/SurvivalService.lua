@@ -53,7 +53,16 @@ function Service.Start()
                     state.Food = clamp(
                         state.Food - gameHours * Config.Survival.FoodLossPerGameHour
                     )
-                    state.Energy = clamp(state.Energy - gameHours * 1.5)
+                    local character = player.Character
+                    local humanoid = character and character:FindFirstChildOfClass("Humanoid")
+                    local isMoving = humanoid ~= nil and humanoid.MoveDirection.Magnitude > 0.1
+                    if isMoving then
+                        state.Energy = clamp(state.Energy - gameHours * 1.5)
+                    else
+                        state.Energy = clamp(
+                            state.Energy + gameHours * Config.Survival.EnergyRecoveryPerGameHour
+                        )
+                    end
 
                     if state.Hydration <= Config.Survival.CriticalThreshold
                         or state.Food <= Config.Survival.CriticalThreshold then
