@@ -266,6 +266,10 @@ function Service.GetStationSpawnCFrame(): CFrame
     return CFrame.new(-155,7,-190)
 end
 
+function Service.GetJoinConsolePosition(): Vector3
+    return Vector3.new(-155,6,-215)
+end
+
 function Service.TeleportToJungle(player: Player, index: number?)
     local character=player.Character
     if not character then return false end
