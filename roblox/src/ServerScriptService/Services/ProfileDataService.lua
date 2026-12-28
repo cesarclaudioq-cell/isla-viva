@@ -4,7 +4,6 @@ local Players = game:GetService("Players")
 local DataStoreService = game:GetService("DataStoreService")
 local RunService = game:GetService("RunService")
 local HttpService = game:GetService("HttpService")
-local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local PlayerState = require(script.Parent.PlayerStateService)
 
 local Service = {}
@@ -15,6 +14,7 @@ local AUTOSAVE_SECONDS = 60
 local RETRIES = 3
 local loading: {[number]: boolean} = {}
 local saving: {[number]: boolean} = {}
+local released: {[number]: boolean} = {}
 
 local function keyFor(player: Player): string
     return "user_" .. tostring(player.UserId)
@@ -138,6 +138,7 @@ local function snapshot(state: any): any
 end
 
 local function savePlayer(player: Player, releaseLock: boolean): boolean
+    if releaseLock and released[player.UserId] then return true end
     local state = PlayerState.Get(player)
     if not state or state.ProfileSaveEnabled ~= true or state.ProfileLoadFailed then
         return false
@@ -145,6 +146,7 @@ local function savePlayer(player: Player, releaseLock: boolean): boolean
 
     local deadline = os.clock() + 10
     while saving[player.UserId] and os.clock() < deadline do task.wait(0.1) end
+    if releaseLock and released[player.UserId] then return true end
     if saving[player.UserId] then return false end
     saving[player.UserId] = true
 
@@ -175,7 +177,9 @@ local function savePlayer(player: Player, releaseLock: boolean): boolean
     end
 
     saving[player.UserId] = nil
-    if not success then
+    if success and releaseLock then
+        released[player.UserId] = true
+    elseif not success then
         warn("[ISLA VIVA] Error al guardar perfil:", player.UserId, lastError)
     end
     return success
