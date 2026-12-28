@@ -23,10 +23,12 @@ local Match=require(Services.MatchService)
 local Alliance=require(Services.AllianceService)
 local Missions=require(Services.MissionService)
 local World=require(Services.JurassicWorldService)
+local DinosaurAI=require(Services.DinosaurAIService)
 
 PlayerState.Init()
 Survival.Start()
 World.Build()
+DinosaurAI.Start()
 local buckets={}
 
 local function notify(player:Player,message:string) Notification:FireClient(player,message) end
