@@ -8,6 +8,7 @@ local ReplicatedStorage=game:GetService("ReplicatedStorage")
 local Config=require(ReplicatedStorage.Shared.Config)
 local PlayerState=require(script.Parent.PlayerStateService)
 local Survival=require(script.Parent.SurvivalService)
+local Match=require(script.Parent.MatchService)
 
 local Service={}
 local active:{[Model]:boolean}={}
@@ -24,6 +25,12 @@ end
 local function validTarget(player:Player):boolean
  local state=PlayerState.Get(player)
  if not state or state.Status~="Alive" then return false end
+ local matchState=Match.GetState()
+ if matchState.Status~="Active" or matchState.Era~="Jurassic"
+  or state.MatchId~=matchState.Id or not Match.IsParticipant(player)
+  or matchState.Resolved[player.UserId] then
+  return false
+ end
  if os.clock()<(state.SpawnProtectionUntil or 0) then return false end
  local character=player.Character
  local humanoid=character and character:FindFirstChildOfClass("Humanoid")
