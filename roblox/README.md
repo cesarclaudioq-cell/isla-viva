@@ -46,6 +46,10 @@ Roblox Studio runs on Windows and Mac, not Android: https://create.roblox.com/do
 
 The project uses Rojo and the `roblox/default.project.json` mapping. On Windows, the source should be synced into Studio with Rojo, then tested in a separate unpublished place. Follow the exact setup steps in the technical status document.
 
+## Automated source validation
+
+The branch now includes a GitHub Actions workflow that runs on branch updates and pull requests. It attempts to build the place with Rojo and compile every Luau source file with the official Luau compiler, then stores the generated place file as a short-lived CI artifact. This checks project mapping and syntax only; it does not simulate Roblox services, player behavior, DataStores or Roblox Studio rendering.
+
 ## Verification status
 
 - Source version: **0.6.0-dev**, branch: `roblox-foundation-stabilization`.
