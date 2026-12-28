@@ -66,6 +66,17 @@ En una prueba individual de Studio se habilita el inicio en solitario. En una ex
 
 ## 8. Qué revisar y qué enviarme
 
+Para la primera prueba del recorrido, usá **Test / Play** con un cliente.
+
+Para probar alianzas y multijugador:
+1. Abrí **Test** y elegí **Server & Clients**.
+2. Seleccioná 2 clientes y comenzá la sesión (F7).
+3. En `Config.lua`, cambiá temporalmente `MinPlayers = 8` por `MinPlayers = 2` para esa prueba local. El servidor debe iniciar cuando entren ambos clientes.
+4. Probá crear alianza, invitar al jugador cercano, aceptar y romper la alianza.
+5. Antes de publicar, restaurá obligatoriamente `MinPlayers = 8`.
+
+Roblox Studio permite simular hasta ocho clientes; para revisar esta lógica alcanzan dos. Referencia oficial: https://create.roblox.com/docs/studio/testing-modes
+
 Al pulsar Play, abrí **View → Output**. Si aparece alguna línea roja, copiá el mensaje completo o mandá una captura donde se vea toda la línea. También mandá una captura del mapa en la vista 3D.
 
 No publiques la experiencia todavía. La primera sesión es para corregir errores, revisar el mapa y comprobar que el recorrido completo funcione.
