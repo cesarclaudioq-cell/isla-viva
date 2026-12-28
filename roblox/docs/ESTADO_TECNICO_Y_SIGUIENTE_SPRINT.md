@@ -1,7 +1,7 @@
 # ISLA VIVA — Estado técnico y siguiente sprint
 
 **Rama:** roblox-foundation-stabilization  
-**Versión de fuente:** 0.4.0-dev  
+**Versión de fuente:** 0.5.0-dev  
 **Estado:** generador de escenario y flujo de primera expedición guardados en GitHub; falta la primera ejecución en Roblox Studio.
 
 ## Trabajo realizado
@@ -11,7 +11,9 @@
 - El servidor publica el estado de supervivencia al entrar y de forma periódica.
 - El HUD muestra vida, agua, comida, energía, el valor provisional de temperatura y el objetivo actual.
 - La temperatura todavía es un valor de prueba; falta conectarla con clima, biomas, refugios y efectos de supervivencia.
-- El daño por hambre/sed ahora puede llegar a cero y entrar en estado derribado.
+- El daño por hambre/sed y los ataques de dinosaurio usan una única barra de vida autoritativa del servidor y pueden provocar el estado derribado.
+- Un compañero de la misma expedición puede reanimar al jugador derribado con una interacción de mantener presionado; tiene 45 segundos para ayudarlo.
+- Si no lo reaniman, queda eliminado, se restaura su movimiento, vuelve a la estación y suelta parte del inventario de expedición como botín físico recuperable por participantes de esa ronda.
 - El inventario valida cantidades y separa objetos de expedición de derechos permanentes.
 - La partida publicada exige un mínimo de 8 participantes y admite hasta 12; Studio permite iniciar en solitario para pruebas iniciales.
 
@@ -42,7 +44,7 @@
 - Ejecutar el modo de prueba con varios clientes; la opción de inicio individual solo está pensada para una sesión Studio con un cliente.
 - Comprobar que la ronda se cierra cuando todos extraen, quedan eliminados, se desconectan o se agota el temporizador.
 - Verificar posiciones de spawn, terreno, prompts, teletransportes y el flujo completo hasta la extracción.
-- Añadir guardado persistente, reanimación y botín físico; el temporizador y el cierre básico de ronda ya están programados.
+- Añadir guardado persistente y probar reanimación/botín físico; el temporizador y el cierre básico de ronda ya están programados.
 - Implementar temperatura ambiental según bioma/clima, protección por refugio y consecuencias jugables.
 - Probar invitaciones/aceptación/ruptura de alianzas con varios clientes; completar intercambio seguro, persistencia de inventario y compras.
 - Configurar el máximo de jugadores del servidor en Roblox Studio/Creator Dashboard en consonancia con el límite de 12; el script no cambia ese ajuste del lugar.
