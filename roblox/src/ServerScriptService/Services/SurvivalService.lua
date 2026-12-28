@@ -85,7 +85,6 @@ function Service.Start()
 
                     if root and root:IsA("BasePart") then
                         local gameHour = World.GetGameHour()
-                        World.UpdateLighting()
                         local targetTemperature = World.GetTemperatureTarget(root.Position, gameHour)
                         local temperatureStep = math.min(
                             1,
