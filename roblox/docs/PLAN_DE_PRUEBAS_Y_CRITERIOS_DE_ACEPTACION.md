@@ -91,6 +91,10 @@ El perfil versión 1 guarda Petals, XP, derechos permanentes y el último ID de 
 
 - Intentar anotarse a la expedición con una solicitud remota desde lejos de la consola.
   - Esperado: el servidor rechaza la solicitud por distancia.
+- Intentar recoger agua, obtener la llave, abrir el cofre o usar consumibles sin pertenecer a una partida activa.
+  - Esperado: el servidor rechaza la acción aunque el cliente intente invocar el remoto o activar un prompt.
+- Comprobar que los dinosaurios solo detecten participantes vivos de la expedición jurásica activa.
+  - Esperado: ignoran jugadores en la estación, jugadores de otra era, participantes resueltos y jugadores protegidos al reaparecer.
 - Intentar invitar a alguien que no pertenece a la misma expedición, que está fuera de rango o que no está activo.
   - Esperado: el servidor rechaza la invitación.
 - Enviar IDs de objetos desconocidos o cantidades fuera de rango al inventario.
