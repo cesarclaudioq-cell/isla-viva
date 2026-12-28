@@ -18,6 +18,10 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: roblox-validation-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   source-validation:
     name: Build place and compile Luau sources
