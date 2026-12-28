@@ -11,7 +11,7 @@ local gui=Instance.new("ScreenGui"); gui.Name="IslaVivaHUD"; gui.ResetOnSpawn=fa
 gui.Parent=player:WaitForChild("PlayerGui")
 
 local frame=Instance.new("Frame"); frame.Name="SurvivalPanel"
-frame.Size=UDim2.fromOffset(270,300); frame.Position=UDim2.new(0,14,0,14)
+frame.Size=UDim2.fromOffset(270,335); frame.Position=UDim2.new(0,14,0,14)
 frame.BackgroundColor3=Color3.fromRGB(18,39,42); frame.BackgroundTransparency=.1
 frame.BorderSizePixel=0; frame.Parent=gui
 local corner=Instance.new("UICorner"); corner.CornerRadius=UDim.new(0,13); corner.Parent=frame
@@ -47,6 +47,9 @@ objective.TextColor3=Color3.fromRGB(234,197,112); objective.TextYAlignment=Enum.
 
 local createAlliance=button(frame,"CreateAlliance","CREAR ALIANZA",211)
 local inviteNearby=button(frame,"InviteNearby","INVITAR JUGADOR CERCANO",245)
+local breakAlliance=button(frame,"BreakAlliance","ROMPER ALIANZA",279)
+breakAlliance.BackgroundColor3=Color3.fromRGB(112,63,55)
+breakAlliance.Visible=false
 
 local notice=Instance.new("TextLabel"); notice.Name="Notification"
 notice.Size=UDim2.new(.82,0,0,52); notice.Position=UDim2.new(.09,0,.78,0)
@@ -84,7 +87,7 @@ inviteNearby.Activated:Connect(function()
  if not root then showNotice("No se encontró tu personaje."); return end
 
  local nearest:Player?=nil
- local bestDistance=28
+ local bestDistance=16
  for _,candidate in Players:GetPlayers() do
   if candidate~=player and candidate.Character then
    local otherRoot=candidate.Character:FindFirstChild("HumanoidRootPart")
@@ -110,6 +113,10 @@ decline.Activated:Connect(function()
  invitePanel.Visible=false
 end)
 
+breakAlliance.Activated:Connect(function()
+ ActionRequest:FireServer("LeaveAlliance",{})
+end)
+
 StateUpdate.OnClientEvent:Connect(function(s)
  health.Text=string.format("♥ Vida: %d",math.floor(s.Health or 0))
  hydration.Text=string.format("Agua: %d",math.floor(s.Hydration or 0))
@@ -117,6 +124,13 @@ StateUpdate.OnClientEvent:Connect(function(s)
  energy.Text=string.format("Energía: %d",math.floor(s.Energy or 0))
  temperature.Text=string.format("Temperatura: %d",math.floor(s.Temperature or 0))
  objective.Text=tostring(s.Objective or "Explorá la expedición.")
+ local hasAlliance=typeof(s.AllianceId)=="string" and s.AllianceId~=""
+ createAlliance.Text=hasAlliance and "ALIANZA CREADA" or "CREAR ALIANZA"
+ createAlliance.Active=not hasAlliance
+ createAlliance.AutoButtonColor=not hasAlliance
+ inviteNearby.Active=hasAlliance
+ inviteNearby.AutoButtonColor=hasAlliance
+ breakAlliance.Visible=hasAlliance
 end)
 
 Notification.OnClientEvent:Connect(function(message) showNotice(tostring(message)) end)
