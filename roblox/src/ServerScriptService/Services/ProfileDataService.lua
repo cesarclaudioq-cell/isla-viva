@@ -64,6 +64,7 @@ end
 local function loadPlayer(player: Player)
     if loading[player.UserId] then return end
     loading[player.UserId] = true
+    released[player.UserId] = nil
     local state = PlayerState.Get(player)
     for _ = 1, 20 do
         if state or not player.Parent then break end
@@ -96,6 +97,19 @@ local function loadPlayer(player: Player)
         end)
 
         if ok and result then
+            if not player.Parent then
+                pcall(function()
+                    STORE:UpdateAsync(keyFor(player), function(current)
+                        local data = normalize(current)
+                        if data.SessionId ~= SESSION_ID then return nil end
+                        data.SessionId = nil
+                        data.SessionUpdatedAt = 0
+                        return data
+                    end)
+                end)
+                loading[player.UserId] = nil
+                return
+            end
             applyProfile(player, result)
             loading[player.UserId] = nil
             print("[ISLA VIVA] Perfil cargado:", player.UserId)
