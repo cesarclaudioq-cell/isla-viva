@@ -38,6 +38,8 @@ function Service.Join(player:Player):(boolean,string)
  end
  local state=PlayerState.Get(player)
  if not state then return false,"Se está preparando tu perfil." end
+ if state.ProfileLoaded~=true then return false,"Estamos cargando tu progreso. Probá de nuevo en unos segundos." end
+ if state.ProfileLoadFailed then return false,"No pudimos verificar tu progreso. Reconectate antes de iniciar una expedición." end
  table.insert(currentMatch.Players,player.UserId)
  state.MatchId=currentMatch.Id
  state.Status="Preparing"
