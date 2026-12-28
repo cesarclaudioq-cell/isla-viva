@@ -1,0 +1,70 @@
+name: Roblox source validation
+
+on:
+  push:
+    branches:
+      - roblox-foundation-stabilization
+    paths:
+      - "roblox/**"
+      - ".github/workflows/roblox-source-validation.yml"
+  pull_request:
+    branches:
+      - roblox-foundation-stabilization
+    paths:
+      - "roblox/**"
+      - ".github/workflows/roblox-source-validation.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  source-validation:
+    name: Build place and compile Luau sources
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout ISLA VIVA
+        uses: actions/checkout@v4
+
+      - name: Set up Rust for Rojo
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Install Rojo CLI
+        run: cargo install rojo --version "^7" --locked
+
+      - name: Build Roblox place file
+        run: |
+          mkdir -p artifacts
+          rojo build roblox/default.project.json -o artifacts/IslaViva-Jurasico-Prueba.rbxlx
+          test -s artifacts/IslaViva-Jurasico-Prueba.rbxlx
+
+      - name: Checkout official Luau compiler
+        uses: actions/checkout@v4
+        with:
+          repository: luau-lang/luau
+          ref: master
+          path: tools/luau
+
+      - name: Build Luau compiler
+        run: |
+          cmake -S tools/luau -B tools/luau/build -DCMAKE_BUILD_TYPE=Release
+          cmake --build tools/luau/build --target Luau.Compile.CLI --parallel 2
+
+      - name: Compile every game script
+        shell: bash
+        run: |
+          COMPILER="$(find tools/luau/build -type f -name 'luau-compile' -perm -u+x | head -n 1)"
+          test -n "$COMPILER"
+          while IFS= read -r -d '' script; do
+            echo "Checking $script"
+            "$COMPILER" "$script" >/dev/null
+          done < <(find roblox/src -type f -name '*.lua' -print0)
+
+      - name: Upload generated place file
+        uses: actions/upload-artifact@v4
+        with:
+          name: IslaViva-Jurasico-Prueba
+          path: artifacts/IslaViva-Jurasico-Prueba.rbxlx
+          if-no-files-found: error
+          retention-days: 7
