@@ -6,6 +6,23 @@ local PlayerState = require(script.Parent.PlayerStateService)
 
 local Service = {}
 
+function Service.ApplyDamage(player: Player, amount: number, source: string?): (boolean, string)
+    local state = PlayerState.Get(player)
+    if not state or state.Status ~= "Alive" or amount <= 0 then
+        return false, "El objetivo no puede recibir daño ahora."
+    end
+    if os.clock() < (state.SpawnProtectionUntil or 0) then
+        return false, "El jugador todavía está protegido."
+    end
+    state.Health = clamp(state.Health - amount)
+    if state.Health <= 0 then
+        state.Status = "Downed"
+        state.DownedAt = os.clock()
+        return true, "Downed"
+    end
+    return true, source or "Damage"
+end
+
 local function clamp(value: number)
     return math.clamp(value, 0, 100)
 end
@@ -76,6 +93,7 @@ function Service.Start()
 
                     if state.Health <= 0 then
                         state.Status = "Downed"
+                        state.DownedAt = now
                     end
                 end
             end
