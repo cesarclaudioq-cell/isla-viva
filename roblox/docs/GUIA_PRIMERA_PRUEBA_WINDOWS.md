@@ -85,8 +85,8 @@ No publiques la experiencia todavía. La primera sesión es para corregir errore
 
 El código ya contiene el guardado de Petals, XP y derechos permanentes. El inventario que llevás dentro de una ronda no se guarda.
 
-1. Hacé esta verificación en una experiencia de prueba separada, no en la experiencia de producción.
-2. En Studio, abrí **File → Game Settings → Security**.
+1. Hacé esta verificación en una experiencia de prueba separada de producción. Para usar DataStore desde Studio, publicá esa copia de prueba como una experiencia privada si Roblox te lo solicita; no uses el universo de producción.
+2. En Studio, abrí **File → Experience Settings → Security**.
 3. Activá **Enable Studio Access to API Services** y guardá los cambios.
 4. Ejecutá una prueba, salí normalmente y volvé a entrar para confirmar que el perfil puede volver a cargarse.
 5. Revisá **View → Output** para mensajes de carga/guardado.
