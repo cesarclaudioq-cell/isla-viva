@@ -12,7 +12,7 @@
 - El perfil persistente guarda exclusivamente Petals, XP y derechos permanentes; el inventario temporal de la ronda no se guarda.
 - El perfil usa DataStore `IslaVivaPlayerData_v1`, esquema 1, `UpdateAsync`, reintentos, bloqueo de sesión por servidor, autosave cada 60 segundos y guardado al salir/cerrar.
 - Si el DataStore no está habilitado en Studio, se permite probar en modo local sin guardar. En servidor publicado, si no se puede verificar el perfil, se bloquea el inicio de la expedición para no jugar con progreso permanente sin cargar.
-- La temperatura jurásica cambia durante un ciclo de día simulado. El calor aumenta el consumo de agua y energía; el río y las zonas de refugio reducen la exposición. Los umbrales extremos quedan configurables para otras eras.
+- El HUD muestra un índice térmico de 0 a 100, no grados Celsius. La temperatura jurásica cambia durante un ciclo de día simulado. El calor aumenta el consumo de agua y energía; el río y las zonas de refugio reducen la exposición. Los umbrales extremos quedan configurables para otras eras.
 - El daño por hambre/sed, calor extremo y ataques de dinosaurio usa una única barra de vida autoritativa y puede provocar el estado derribado.
 - Un compañero de la misma expedición puede reanimar al jugador derribado con una interacción de mantener presionado; tiene 45 segundos para ayudarlo.
 - Si no lo reaniman, queda eliminado, se restaura su movimiento, vuelve a la estación y suelta parte del inventario como botín físico recuperable.
