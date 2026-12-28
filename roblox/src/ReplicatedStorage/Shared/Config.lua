@@ -5,7 +5,7 @@ Config.Game = {
     Version = "0.6.0-dev",
     MinPlayers = 8, MaxPlayers = 12, MaxAllianceSize = 4,
     MatchDurationSeconds = 30 * 60, SafeSpawnDurationSeconds = 20,
-    RealSecondsPerGameHour = 5 * 60, StudioSoloStart = true,
+    RealSecondsPerGameHour = 5 * 60, StartingGameHour = 16.3, StudioSoloStart = true,
     AllianceInviteDurationSeconds = 30,
 }
 Config.Survival = {
