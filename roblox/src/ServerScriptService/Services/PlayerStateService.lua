@@ -19,6 +19,7 @@ local function newState()
         LastWorldTick = os.clock(),
         SpawnProtectionUntil = 0,
         IsEliminated = false,
+        DownedAt = nil,
     }
 end
 
@@ -67,6 +68,7 @@ function Service.ResetForMatch(player: Player, matchId: string?)
     state.LastWorldTick = os.clock()
     state.SpawnProtectionUntil = os.clock() + Config.Game.SafeSpawnDurationSeconds
     state.IsEliminated = false
+    state.DownedAt = nil
     return true
 end
 
