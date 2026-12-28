@@ -34,7 +34,7 @@ local function publish(player:Player)
  local s=PlayerState.Get(player); if not s then return end
  StateUpdate:FireClient(player,{
   Health=s.Health,Hydration=s.Hydration,Food=s.Food,Energy=s.Energy,Temperature=s.Temperature,
-  Status=s.Status,Inventory=s.Inventory,MatchId=s.MatchId,Objective=Missions.GetObjective(player),
+  Status=s.Status,Inventory=s.Inventory,MatchId=s.MatchId,AllianceId=s.AllianceId,Objective=Missions.GetObjective(player),
  })
 end
 local function publishParticipants()
@@ -145,7 +145,7 @@ ActionRequest.OnServerEvent:Connect(function(player:Player,action:any,payload:an
   if ok then startWhenReady(player); publishParticipants() end
  elseif action=="CreateAlliance" then
   local ok=Alliance.Create(player); notify(player,ok and "Alianza creada. Sos el líder del grupo." or "No se pudo crear la alianza.")
- elseif action=="InviteAllianceMember" and typeof(payload.TargetUserId)=="number" then
+ elseif action=="InviteAllianceMember" and typeof(payload.TargetUserId)=="number" and payload.TargetUserId>0 and payload.TargetUserId%1==0 then
   local target=Players:GetPlayerByUserId(payload.TargetUserId)
   if not target then
    notify(player,"Ese jugador ya no está en la expedición.")
