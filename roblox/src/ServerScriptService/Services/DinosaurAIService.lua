@@ -7,6 +7,7 @@ local Players=game:GetService("Players")
 local ReplicatedStorage=game:GetService("ReplicatedStorage")
 local Config=require(ReplicatedStorage.Shared.Config)
 local PlayerState=require(script.Parent.PlayerStateService)
+local Survival=require(script.Parent.SurvivalService)
 
 local Service={}
 local active:{[Model]:boolean}={}
@@ -129,7 +130,7 @@ local function runAI(model:Model)
      model:SetAttribute("DinosaurState","Attacking")
      if os.clock()-lastAttack>=Config.Dinosaur.AttackCooldown then
       lastAttack=os.clock()
-      targetHumanoid:TakeDamage(Config.Dinosaur.Damage)
+      Survival.ApplyDamage(target,Config.Dinosaur.Damage,"Dinosaur")
      end
      task.wait(0.35)
     else
