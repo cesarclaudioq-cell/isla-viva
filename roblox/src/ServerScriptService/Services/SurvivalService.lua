@@ -6,6 +6,10 @@ local PlayerState = require(script.Parent.PlayerStateService)
 
 local Service = {}
 
+local function clamp(value: number)
+    return math.clamp(value, 0, 100)
+end
+
 function Service.ApplyDamage(player: Player, amount: number, source: string?): (boolean, string)
     local state = PlayerState.Get(player)
     if not state or state.Status ~= "Alive" or amount <= 0 then
@@ -21,10 +25,6 @@ function Service.ApplyDamage(player: Player, amount: number, source: string?): (
         return true, "Downed"
     end
     return true, source or "Damage"
-end
-
-local function clamp(value: number)
-    return math.clamp(value, 0, 100)
 end
 
 function Service.ApplyConsumable(player: Player, itemId: string): (boolean, string)
