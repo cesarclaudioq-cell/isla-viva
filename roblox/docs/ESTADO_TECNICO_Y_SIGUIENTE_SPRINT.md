@@ -50,6 +50,13 @@
 6. Lleva la reliquia al portal de extracción.
 7. Si el jugador queda derribado, otro participante puede reanimarlo; si no, se elimina y suelta botín.
 
+## Validación automática agregada
+
+- El repositorio ahora tiene un workflow de GitHub Actions para compilar el place con Rojo y pasar todos los scripts Luau por el compilador oficial.
+- El workflow genera un artefacto temporal de la place para descargar desde la ejecución de Actions.
+- Esa automatización detecta problemas de estructura del proyecto y sintaxis de Luau, pero no reemplaza Roblox Studio: no simula DataStores, NPCs, teletransportes, red, controles móviles, iluminación ni rendimiento.
+- La primera ejecución de CI está en cola/pendiente de resultado al momento de esta actualización.
+
 ## Qué falta antes de llamarlo jugable y aprobado
 
 - Abrir el proyecto en Roblox Studio y resolver cualquier error de Luau o de API que aparezca.
