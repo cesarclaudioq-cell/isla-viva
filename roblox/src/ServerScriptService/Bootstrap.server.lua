@@ -106,9 +106,16 @@ local function handlePrompt(prompt:ProximityPrompt,player:Player)
   if Inventory.GetCount(player,"golden_relic")<1 then
    notify(player,"Todavía no tenés el tesoro. Buscá la llave y abrí el cofre.")
   else
-   Missions.SetStage(player,"Complete"); PlayerState.SetStatus(player,"Extracted")
+   Missions.SetStage(player,"Complete")
+   local finished=Match.Resolve(player,"Extracted")
    notify(player,"¡Expedición completada! Aseguraste la reliquia.")
    World.TeleportToStation(player)
+   if finished then
+    for _,id in Match.GetState().Players do
+     local participant=Players:GetPlayerByUserId(id)
+     if participant then notify(participant,"La expedición terminó. El grupo ya puede preparar otra ronda.") end
+    end
+   end
   end
  end
  publish(player)
@@ -143,14 +150,23 @@ ActionRequest.OnServerEvent:Connect(function(player:Player,action:any,payload:an
   if not target then
    notify(player,"Ese jugador ya no está en la expedición.")
   else
-   local ok,msg=Alliance.InviteMember(player,target)
-   notify(player,msg)
-   if ok then
+   local leaderCharacter=player.Character
+   local targetCharacter=target.Character
+   local leaderRoot=leaderCharacter and leaderCharacter:FindFirstChild("HumanoidRootPart")
+   local targetRoot=targetCharacter and targetCharacter:FindFirstChild("HumanoidRootPart")
+   if not leaderRoot or not targetRoot or not leaderRoot:IsA("BasePart") or not targetRoot:IsA("BasePart")
+    or (leaderRoot.Position-targetRoot.Position).Magnitude>Config.Security.ActionMaxDistance then
+    notify(player,"Acercate al jugador para invitarlo.")
+   else
+    local ok,msg=Alliance.InviteMember(player,target)
+    notify(player,msg)
+    if ok then
     AllianceInvite:FireClient(target,{
      FromUserId=player.UserId,
      FromName=player.DisplayName,
      ExpiresIn=Config.Game.AllianceInviteDurationSeconds,
     })
+    end
    end
   end
  elseif action=="AcceptAllianceInvite" then
@@ -180,7 +196,40 @@ ActionRequest.OnServerEvent:Connect(function(player:Player,action:any,payload:an
 end)
 
 task.spawn(function()
- while true do task.wait(1); publishParticipants() end
+ while true do
+  task.wait(1)
+  local matchState=Match.GetState()
+  if matchState.Status=="Active" then
+   local timeExpired=os.time()-matchState.StartedAt>=Config.Game.MatchDurationSeconds
+   for _,id in matchState.Players do
+    local participant=Players:GetPlayerByUserId(id)
+    local state=participant and PlayerState.Get(participant)
+    if participant and state then
+     if timeExpired and not matchState.Resolved[id] then
+      local finished=Match.Resolve(participant,"TimeExpired")
+      notify(participant,"Se terminó el tiempo. La expedición quedó cerrada.")
+      World.TeleportToStation(participant)
+      if finished then
+       for _,memberId in Match.GetState().Players do
+        local member=Players:GetPlayerByUserId(memberId)
+        if member then notify(member,"La expedición terminó por tiempo.") end
+       end
+      end
+     elseif state.Status=="Downed" and not matchState.Resolved[id] then
+      local finished=Match.Resolve(participant,"Eliminated")
+      notify(participant,"Quedaste fuera de la expedición.")
+      if finished then
+       for _,memberId in Match.GetState().Players do
+        local member=Players:GetPlayerByUserId(memberId)
+        if member then notify(member,"La expedición terminó.") end
+       end
+      end
+     end
+    end
+   end
+  end
+  publishParticipants()
+ end
 end)
 Players.PlayerRemoving:Connect(function(player)
  buckets[player.UserId]=nil; Alliance.RemovePlayer(player); Match.RemovePlayer(player); Missions.RemovePlayer(player)
