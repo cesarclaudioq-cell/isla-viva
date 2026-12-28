@@ -15,6 +15,7 @@ Independent Roblox/Luau project for **ISLA VIVA – El desafío de los millonari
 - Invitations expire after 30 seconds and the server checks same-expedition membership, leadership, capacity and physical proximity.
 - Expedition rounds track each participant's outcome and finish when all participants extract, are eliminated, disconnect or the 30-minute timer expires.
 - Energy drains while moving and recovers while resting.
+- The temperature HUD field is currently a placeholder value; biome/weather temperature simulation is not implemented yet.
 - Server-side dinosaur AI module supports patrol, target acquisition, pathfinding pursuit and cooldown-based non-graphic attacks for rigged NPC models tagged IslaVivaDinosaur.
 - Existing survival and inventory foundations retained in the project.
 
@@ -53,6 +54,7 @@ The project uses Rojo and the roblox/default.project.json mapping. On Windows, t
 - DataStore persistence, retry/failure handling and profile migration.
 - Full cross-server matchmaking and session reservation; the current player list is server-local.
 - Downed/revive flow, physical loot drop and pickup; current round tracking marks a downed player as eliminated.
+- Biome/weather temperature simulation and related gameplay effects.
 - Alliance invite/accept/leave/betrayal flow and secure player-to-player trading.
 - Dinosaur models, rigging, animation, audio and scene integration; the AI module is prepared but needs tagged creature models and Studio verification.
 - Hero environment assets, scene polish, audio, VFX and mobile performance profiles.
