@@ -2,6 +2,7 @@
 local Players=game:GetService("Players")
 local ReplicatedStorage=game:GetService("ReplicatedStorage")
 local Workspace=game:GetService("Workspace")
+local GuiService=game:GetService("GuiService")
 local player=Players.LocalPlayer
 local StateUpdate=ReplicatedStorage:WaitForChild("IslaVivaStateUpdate") :: RemoteEvent
 local Notification=ReplicatedStorage:WaitForChild("IslaVivaNotification") :: RemoteEvent
@@ -21,8 +22,11 @@ local function fitHudToScreen()
  local camera=Workspace.CurrentCamera
  if not camera then return end
  local viewport=camera.ViewportSize
- local heightScale=math.max(220,viewport.Y-28)/385
- local widthScale=math.max(220,viewport.X-28)/270
+ local topLeft,bottomRight=GuiService:GetGuiInset()
+ local availableHeight=viewport.Y-topLeft.Y-bottomRight.Y-28
+ local availableWidth=viewport.X-topLeft.X-bottomRight.X-28
+ local heightScale=math.max(220,availableHeight)/385
+ local widthScale=math.max(220,availableWidth)/270
  scale.Scale=math.min(1,heightScale,widthScale)
 end
 local function hookCamera()
