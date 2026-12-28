@@ -14,6 +14,12 @@ Config.Survival = {
     HydrationLossPerGameHour = 5, FoodLossPerGameHour = 3,
     EnergyRecoveryPerGameHour = 2, DamageWhenCriticalPerTick = 2,
     CriticalThreshold = 10, TickSeconds = 30,
+    TemperatureChangePerGameHour = 1.5,
+    HeatThreshold = 62, HeatHydrationLossPerGameHour = 2,
+    HeatEnergyLossPerGameHour = 1,
+    ColdThreshold = 18, ColdEnergyLossPerGameHour = 1.5,
+    ExtremeHotThreshold = 88, ExtremeColdThreshold = 12,
+    ExtremeTemperatureDamagePerTick = 1,
 }
 Config.Loot = {
     DropPercentOnElimination = 0.60, ProtectedPermanentEntitlements = true,
