@@ -40,6 +40,7 @@ local function publish(player:Player)
  local s=PlayerState.Get(player); if not s then return end
  StateUpdate:FireClient(player,{
   Health=s.Health,Hydration=s.Hydration,Food=s.Food,Energy=s.Energy,Temperature=s.Temperature,
+  Petals=s.Petals or 0,XP=s.XP or 0,
   Status=s.Status,Inventory=s.Inventory,MatchId=s.MatchId,AllianceId=s.AllianceId,Objective=Missions.GetObjective(player),
  })
 end
@@ -112,9 +113,24 @@ local function handlePrompt(prompt:ProximityPrompt,player:Player)
   if Inventory.GetCount(player,"golden_relic")<1 then
    notify(player,"Todavía no tenés el tesoro. Buscá la llave y abrí el cofre.")
   else
+   local activeMatch=Match.GetState()
+   if activeMatch.Status~="Active" or activeMatch.Id~=state.MatchId
+    or activeMatch.Resolved[player.UserId] or not Match.IsParticipant(player) then
+    notify(player,"Esta expedición ya no permite esa extracción.")
+    return
+   end
    Missions.SetStage(player,"Complete")
    local finished=Match.Resolve(player,"Extracted")
-   notify(player,"¡Expedición completada! Aseguraste la reliquia.")
+   if state.Status~="Extracted" then
+    notify(player,"No se pudo confirmar tu extracción. Probá nuevamente.")
+    return
+   end
+   local rewarded,petals,xp=Profiles.AwardExtraction(player,activeMatch.Id)
+   if rewarded then
+    notify(player,"¡Tesoro asegurado! Recompensa: +"..tostring(petals).." pétalos y +"..tostring(xp).." XP.")
+   else
+    notify(player,"¡Expedición completada! Aseguraste la reliquia.")
+   end
    World.TeleportToStation(player)
    if finished then
     for _,id in Match.GetState().Players do
