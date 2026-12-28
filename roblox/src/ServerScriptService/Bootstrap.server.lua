@@ -15,6 +15,7 @@ end
 local ActionRequest=remote("IslaVivaActionRequest")
 local StateUpdate=remote("IslaVivaStateUpdate")
 local Notification=remote("IslaVivaNotification")
+local AllianceInvite=remote("IslaVivaAllianceInvite")
 local PlayerState=require(Services.PlayerStateService)
 local Survival=require(Services.SurvivalService)
 local Inventory=require(Services.InventoryService)
@@ -136,7 +137,32 @@ ActionRequest.OnServerEvent:Connect(function(player:Player,action:any,payload:an
   local ok,msg=Match.Join(player); notify(player,msg)
   if ok then startWhenReady(player); publishParticipants() end
  elseif action=="CreateAlliance" then
-  local ok=Alliance.Create(player); notify(player,ok and "Alianza creada." or "No se pudo crear la alianza.")
+  local ok=Alliance.Create(player); notify(player,ok and "Alianza creada. Sos el líder del grupo." or "No se pudo crear la alianza.")
+ elseif action=="InviteAllianceMember" and typeof(payload.TargetUserId)=="number" then
+  local target=Players:GetPlayerByUserId(payload.TargetUserId)
+  if not target then
+   notify(player,"Ese jugador ya no está en la expedición.")
+  else
+   local ok,msg=Alliance.InviteMember(player,target)
+   notify(player,msg)
+   if ok then
+    AllianceInvite:FireClient(target,{
+     FromUserId=player.UserId,
+     FromName=player.DisplayName,
+     ExpiresIn=Config.Game.AllianceInviteDurationSeconds,
+    })
+   end
+  end
+ elseif action=="AcceptAllianceInvite" then
+  local ok,msg,leaderId=Alliance.Accept(player)
+  notify(player,msg)
+  if ok and leaderId then
+   local leader=Players:GetPlayerByUserId(leaderId)
+   if leader then notify(leader,player.DisplayName.." aceptó tu invitación.") end
+  end
+ elseif action=="DeclineAllianceInvite" then
+  local had=Alliance.Decline(player)
+  notify(player,had and "Rechazaste la invitación." or "No tenías invitaciones pendientes.")
  elseif action=="LeaveAlliance" then
   local _,msg=Alliance.Leave(player,true); notify(player,msg)
  elseif action=="UseItem" and typeof(payload.ItemId)=="string" then
@@ -157,6 +183,6 @@ task.spawn(function()
  while true do task.wait(1); publishParticipants() end
 end)
 Players.PlayerRemoving:Connect(function(player)
- buckets[player.UserId]=nil; Match.RemovePlayer(player); Missions.RemovePlayer(player)
+ buckets[player.UserId]=nil; Alliance.RemovePlayer(player); Match.RemovePlayer(player); Missions.RemovePlayer(player)
 end)
 print("[ISLA VIVA] Expedición jurásica 0.3.0-dev preparada; verificar en Studio.")
