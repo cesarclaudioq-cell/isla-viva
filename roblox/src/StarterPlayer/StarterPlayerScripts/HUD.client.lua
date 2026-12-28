@@ -123,7 +123,13 @@ StateUpdate.OnClientEvent:Connect(function(s)
  food.Text=string.format("Comida: %d",math.floor(s.Food or 0))
  energy.Text=string.format("Energía: %d",math.floor(s.Energy or 0))
  temperature.Text=string.format("Temperatura: %d",math.floor(s.Temperature or 0))
- objective.Text=tostring(s.Objective or "Explorá la expedición.")
+ if s.Status=="Downed" then
+  objective.Text="¡ESTÁS DERRIBADO! Un compañero puede acercarse y ayudarte a levantarte."
+  objective.TextColor3=Color3.fromRGB(255,170,120)
+ else
+  objective.Text=tostring(s.Objective or "Explorá la expedición.")
+  objective.TextColor3=Color3.fromRGB(234,197,112)
+ end
  local hasAlliance=typeof(s.AllianceId)=="string" and s.AllianceId~=""
  createAlliance.Text=hasAlliance and "ALIANZA CREADA" or "CREAR ALIANZA"
  createAlliance.Active=not hasAlliance
