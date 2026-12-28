@@ -1,6 +1,7 @@
 --!strict
 local Players=game:GetService("Players")
 local ReplicatedStorage=game:GetService("ReplicatedStorage")
+local Workspace=game:GetService("Workspace")
 local player=Players.LocalPlayer
 local StateUpdate=ReplicatedStorage:WaitForChild("IslaVivaStateUpdate") :: RemoteEvent
 local Notification=ReplicatedStorage:WaitForChild("IslaVivaNotification") :: RemoteEvent
@@ -14,6 +15,26 @@ local frame=Instance.new("Frame"); frame.Name="SurvivalPanel"
 frame.Size=UDim2.fromOffset(270,385); frame.Position=UDim2.new(0,14,0,14)
 frame.BackgroundColor3=Color3.fromRGB(18,39,42); frame.BackgroundTransparency=.1
 frame.BorderSizePixel=0; frame.Parent=gui
+local scale=Instance.new("UIScale"); scale.Parent=frame
+local viewportConnection:RBXScriptConnection?=nil
+local function fitHudToScreen()
+ local camera=Workspace.CurrentCamera
+ if not camera then return end
+ local viewport=camera.ViewportSize
+ local heightScale=math.max(220,viewport.Y-28)/385
+ local widthScale=math.max(220,viewport.X-28)/270
+ scale.Scale=math.min(1,heightScale,widthScale)
+end
+local function hookCamera()
+ if viewportConnection then viewportConnection:Disconnect(); viewportConnection=nil end
+ local camera=Workspace.CurrentCamera
+ if camera then
+  viewportConnection=camera:GetPropertyChangedSignal("ViewportSize"):Connect(fitHudToScreen)
+  fitHudToScreen()
+ end
+end
+Workspace:GetPropertyChangedSignal("CurrentCamera"):Connect(hookCamera)
+hookCamera()
 local corner=Instance.new("UICorner"); corner.CornerRadius=UDim.new(0,13); corner.Parent=frame
 local stroke=Instance.new("UIStroke"); stroke.Color=Color3.fromRGB(156,190,150); stroke.Transparency=.25; stroke.Parent=frame
 
