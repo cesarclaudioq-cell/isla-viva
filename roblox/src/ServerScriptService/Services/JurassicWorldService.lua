@@ -3,7 +3,9 @@
 -- Los modelos de alta fidelidad se importarán como assets finales en Studio.
 local Workspace = game:GetService("Workspace")
 local Lighting = game:GetService("Lighting")
+local Config = require(game:GetService("ReplicatedStorage").Shared.Config)
 local Service = {}
+local worldStartedAt = os.clock()
 
 local function part(parent: Instance, name: string, size: Vector3, cf: CFrame, color: Color3, material: Enum.Material, shape: Enum.PartType?)
     local p = Instance.new("Part")
@@ -198,7 +200,7 @@ function Service.Build(): Folder
     end
 
     Lighting.Technology=Enum.Technology.Future
-    Lighting.ClockTime=16.3; Lighting.Brightness=2; Lighting.GlobalShadows=true
+    Lighting.ClockTime=Config.Game.StartingGameHour; Lighting.Brightness=2; Lighting.GlobalShadows=true
     Lighting.OutdoorAmbient=Color3.fromRGB(110,124,111)
     local a=Lighting:FindFirstChild("IslaVivaAtmosphere") or Instance.new("Atmosphere")
     a.Name="IslaVivaAtmosphere"; a.Density=.28; a.Offset=.15
@@ -233,9 +235,20 @@ function Service.IsSheltered(position:Vector3): boolean
     return false
 end
 
+function Service.GetGameHour(): number
+    local elapsed=math.max(0,os.clock()-worldStartedAt)
+    return (Config.Game.StartingGameHour + elapsed/Config.Game.RealSecondsPerGameHour)%24
+end
+
+function Service.UpdateLighting()
+    Lighting.ClockTime=Service.GetGameHour()
+end
+
 function Service.GetTemperatureTarget(position:Vector3,gameHour:number): number
     local daylight=math.max(0,math.sin(((gameHour-6)/12)*math.pi))
     local target=44+daylight*28
+    local altitudeCooling=math.clamp((position.Y-45)*.65,0,36)
+    target-=altitudeCooling
     if math.abs(position.X-30)<=35 and math.abs(position.Z)<=300 then
         target-=5
     end
