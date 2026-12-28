@@ -20,15 +20,17 @@ local function newState()
         SpawnProtectionUntil = 0,
         IsEliminated = false,
         DownedAt = nil,
+        Petals = 0,
+        XP = 0,
+        ProfileLoaded = false,
+        ProfileLoadFailed = false,
+        ProfileSaveEnabled = false,
     }
 end
 
 function Service.Init()
     Players.PlayerAdded:Connect(function(player)
         states[player.UserId] = newState()
-    end)
-    Players.PlayerRemoving:Connect(function(player)
-        states[player.UserId] = nil
     end)
     for _, player in Players:GetPlayers() do
         states[player.UserId] = states[player.UserId] or newState()
@@ -37,6 +39,10 @@ end
 
 function Service.Get(player: Player)
     return states[player.UserId]
+end
+
+function Service.Remove(player: Player)
+    states[player.UserId] = nil
 end
 
 function Service.GetAll()
@@ -69,6 +75,7 @@ function Service.ResetForMatch(player: Player, matchId: string?)
     state.SpawnProtectionUntil = os.clock() + Config.Game.SafeSpawnDurationSeconds
     state.IsEliminated = false
     state.DownedAt = nil
+    state.LootDropped = false
     return true
 end
 
