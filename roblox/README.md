@@ -1,4 +1,4 @@
-# ISLA VIVA — Roblox prototype source 0.4.0-dev
+# ISLA VIVA — Roblox prototype source 0.5.0-dev
 
 Independent Roblox/Luau project for **ISLA VIVA – El desafío de los millonarios**. This source is not yet a published experience or a tested place file.
 
@@ -17,6 +17,9 @@ Independent Roblox/Luau project for **ISLA VIVA – El desafío de los millonari
 - Energy drains while moving and recovers while resting.
 - The temperature HUD field is currently a placeholder value; biome/weather temperature simulation is not implemented yet.
 - Server-side dinosaur AI module supports patrol, target acquisition, pathfinding pursuit and cooldown-based non-graphic attacks for rigged NPC models tagged IslaVivaDinosaur.
+- Dinosaur attacks and survival needs use the same authoritative player-health value.
+- Downed players can be revived by another living participant in the same expedition using a hold-to-help ProximityPrompt; the rescue window is 45 seconds.
+- If not revived, the player is eliminated and a percentage of droppable expedition inventory appears as physical loot that other participants in the same match can collect.
 - Existing survival and inventory foundations retained in the project.
 
 ## First vertical slice flow
@@ -42,7 +45,7 @@ The project uses Rojo and the roblox/default.project.json mapping. On Windows, t
 
 ## Verification status
 
-- Source version: **0.4.0-dev**, branch: roblox-foundation-stabilization.
+- Source version: **0.5.0-dev**, branch: roblox-foundation-stabilization.
 - The source files have been saved and re-fetched from GitHub to verify that the branch contains them.
 - It has **not** been run in Roblox Studio, tested with multiple clients, tested on Android, or published.
 - Terrain generation, ProximityPrompt interaction, character teleporting and all Lua runtime behavior still require Studio verification.
@@ -53,7 +56,7 @@ The project uses Rojo and the roblox/default.project.json mapping. On Windows, t
 - Roblox Studio run and error-log review; test with 1 Studio client and then 8–12 clients.
 - DataStore persistence, retry/failure handling and profile migration.
 - Full cross-server matchmaking and session reservation; the current player list is server-local.
-- Downed/revive flow, physical loot drop and pickup; current round tracking marks a downed player as eliminated.
+- Studio verification of revive timing, physical loot pickup, and character movement restoration.
 - Biome/weather temperature simulation and related gameplay effects.
 - Alliance invite/accept/leave/betrayal flow and secure player-to-player trading.
 - Dinosaur models, rigging, animation, audio and scene integration; the AI module is prepared but needs tagged creature models and Studio verification.
