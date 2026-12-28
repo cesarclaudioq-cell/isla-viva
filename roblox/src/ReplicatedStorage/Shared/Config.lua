@@ -7,6 +7,7 @@ Config.Game = {
     MatchDurationSeconds = 30 * 60, SafeSpawnDurationSeconds = 20,
     RealSecondsPerGameHour = 5 * 60, StartingGameHour = 16.3, StudioSoloStart = true,
     AllianceInviteDurationSeconds = 30,
+    ExtractionReward = { Petals = 60, XP = 40 },
 }
 Config.Survival = {
     MaxHealth = 100, MaxHydration = 100, MaxFood = 100, MaxEnergy = 100,
