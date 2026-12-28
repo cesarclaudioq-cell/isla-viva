@@ -10,7 +10,10 @@ Independent Roblox/Luau project for **ISLA VIVA – El desafío de los millonari
 - Cross-device ProximityPrompt interactions for joining, collecting water, finding the key, opening the treasure chest and extracting the relic.
 - Server-side inventory validation; the ancient key is consumed to open the chest and the relic must be carried to the extraction gate.
 - Expedition objective text displayed in the HUD.
-- Existing survival, temporary-alliance and inventory foundations retained in the project.
+- Temporary alliances now support invitations, accept/decline, expiry, leader handoff and disconnect cleanup.
+- The mobile HUD includes create-alliance and invite-nearby controls.
+- Energy drains while moving and recovers while resting.
+- Existing survival and inventory foundations retained in the project.
 
 ## First vertical slice flow
 
