@@ -25,8 +25,10 @@ local Missions=require(Services.MissionService)
 local World=require(Services.JurassicWorldService)
 local DinosaurAI=require(Services.DinosaurAIService)
 local Rescue=require(Services.RescueService)
+local Profiles=require(Services.ProfileDataService)
 
 PlayerState.Init()
+Profiles.Start()
 Survival.Start()
 World.Build()
 DinosaurAI.Start()
@@ -211,7 +213,8 @@ task.spawn(function()
     if participant and state then
      if timeExpired and not matchState.Resolved[id] then
       local finished=Match.Resolve(participant,"TimeExpired")
-      notify(participant,"Se terminó el tiempo. La expedición quedó cerrada.")
+      Rescue.DropExpeditionLoot(participant)
+      notify(participant,"Se terminó el tiempo. La expedición quedó cerrada; soltaste parte del equipo.")
       World.TeleportToStation(participant)
       if finished then
        for _,memberId in Match.GetState().Players do
@@ -227,6 +230,8 @@ task.spawn(function()
  end
 end)
 Players.PlayerRemoving:Connect(function(player)
+ Profiles.SaveAndRelease(player)
  buckets[player.UserId]=nil; Rescue.RemovePlayer(player); Alliance.RemovePlayer(player); Match.RemovePlayer(player); Missions.RemovePlayer(player)
+ PlayerState.Remove(player)
 end)
-print("[ISLA VIVA] Expedición jurásica 0.5.0-dev preparada; verificar en Studio.")
+print("[ISLA VIVA] Expedición jurásica 0.6.0-dev preparada; verificar en Studio.")
