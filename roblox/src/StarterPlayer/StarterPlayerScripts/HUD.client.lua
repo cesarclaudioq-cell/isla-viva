@@ -66,6 +66,8 @@ local useWater=compactButton(frame,"UseWater","USAR AGUA (0)",11,313)
 local useRation=compactButton(frame,"UseRation","USAR RACIÓN (0)",138,313)
 local useHealing=button(frame,"UseHealing","USAR CURACIÓN",347)
 useHealing.Visible=false
+local availableMedkits=0
+local availableBandages=0
 
 local notice=Instance.new("TextLabel"); notice.Name="Notification"
 notice.Size=UDim2.new(.82,0,0,52); notice.Position=UDim2.new(.09,0,.78,0)
@@ -140,7 +142,8 @@ useRation.Activated:Connect(function()
  ActionRequest:FireServer("UseItem",{ItemId="trail_ration"})
 end)
 useHealing.Activated:Connect(function()
- ActionRequest:FireServer("UseItem",{ItemId="field_medkit"})
+ local itemId=availableMedkits>0 and "field_medkit" or "bandage"
+ ActionRequest:FireServer("UseItem",{ItemId=itemId})
 end)
 
 StateUpdate.OnClientEvent:Connect(function(s)
@@ -177,12 +180,17 @@ StateUpdate.OnClientEvent:Connect(function(s)
  local waterCount=math.max(0,math.floor(tonumber(inventory.water_bottle) or 0))
  local rationCount=math.max(0,math.floor(tonumber(inventory.trail_ration) or 0))
  local medkitCount=math.max(0,math.floor(tonumber(inventory.field_medkit) or 0))
+ local bandageCount=math.max(0,math.floor(tonumber(inventory.bandage) or 0))
+ availableMedkits=medkitCount
+ availableBandages=bandageCount
  useWater.Visible=waterCount>0
  useWater.Text="USAR AGUA ("..tostring(waterCount)..")"
  useRation.Visible=rationCount>0
  useRation.Text="USAR RACIÓN ("..tostring(rationCount)..")"
- useHealing.Visible=medkitCount>0
- useHealing.Text="USAR BOTIQUÍN ("..tostring(medkitCount)..")"
+ useHealing.Visible=medkitCount+bandageCount>0
+ useHealing.Text=medkitCount>0
+  and "USAR BOTIQUÍN ("..tostring(medkitCount)..")"
+  or "USAR VENDA ("..tostring(bandageCount)..")"
 
  local hasAlliance=typeof(s.AllianceId)=="string" and s.AllianceId~=""
  createAlliance.Text=hasAlliance and "ALIANZA CREADA" or "CREAR ALIANZA"
